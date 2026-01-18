@@ -31,9 +31,9 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * [Tap] on "Channel" for Details
 
 ## Map
- * [Tap] with your finger on the "MAP", then you will be able to (slowly) move the map while holding with your finger.
- * Instead of slowly moving you can [Tap] "<" or ">" or "^" or "v" to navigate through the "MAP".
- * To zoom (in) or (out) you need to use the "+" or "-" Buttons with a [Tap]
+ * [Tap-and-Hold] to (slowly) pan the map 
+ * [Tap] "<" or ">" or "^" or "v" to navigate through the map.
+ * [Tap] "+" or "-" to zoom (in) or (out)
 
 ## Mgmt
  * [Tap] "<" or ">" to scroll through various Config/Status Pages
