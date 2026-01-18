@@ -1,4 +1,4 @@
-# UserGuide ### (for this Firmware GUI)
+# User Guide T-Deck and Indicator 
 
 ## Tested devices
 * LilyGO T-Deck (Plus)
