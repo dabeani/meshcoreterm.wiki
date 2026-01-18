@@ -26,9 +26,11 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * [Tap] on (individual Contact) for Details
  * Contact Name Color Code: Blue: Green: Orange:
 
-## Channels
- * [Tap] "<" or ">" to scroll through Channels like Public and Node Direct
- * [Tap] on "Channel" for Details
+## Msgs
+ * [Tap] "<" or ">" (or Msgs Tab) to switch between Channels and Node DMs
+ * [Tap] on channel name for Details
+ * [Tap] on individual message for details and to Delete
+ * [Tap-and-Hold] Back Button in Channel message list to delete all messages
 
 ## Map
  * [Tap-and-Hold] to (slowly) pan the map 
