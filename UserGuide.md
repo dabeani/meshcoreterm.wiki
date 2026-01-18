@@ -24,6 +24,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * [Tap] on "Contacts" Tab to change Sort: Last Heard, A-Z, Last Msg and Filter: Favorites
  * [Tap] on (individual Contact) for Details
  * If there are unread Direct Messages you will see the Mail (envelope) icon in Red next to FAV USR etc.
+ * To send a DM: [Tap] on Contact, [Tap] on Msg, [Tap] on Send, use popup keyboard (Indicator)
  * Contact Name Color Code: Blue: Green: Orange:
 
 ## Msgs
