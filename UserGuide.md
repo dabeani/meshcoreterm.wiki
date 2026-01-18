@@ -15,15 +15,15 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * (LilyGO T-Deck) turn off display with [TAP] on the Stick in the middle of the device
 
 ## Status Bar
- * [Tap] on "WiFi" or "BLE" to Switch (device reboots automatically to enable)
- * If there are unread messages, a "Mail"-icon will appear on the left side of the WiFi-Badge in white, if there are unread DirectMessages you will see the "Mail"-icon in RED!
- * On the right side you will find the battery indicator, [tapping] in it will cycle between "Battery percentage", "Battery Volts", "Duty-Cycle percentage".
+ * [Tap] on "WiFi" or "BLE" to Switch (device reboots automatically to enable, WiFi needs SSID and Password to activate)
+ * On the right side you will find the battery indicator, [tapping] in it will cycle between "Battery percentage", "Battery Volts", "Duty-Cycle percentage"
 
 ## Contacts
  * Contacts are "Auto Added" by default from discovered node adverts (based on the setting in the APP connector).
  * [Swipe] "Up" or "Down" to scroll through list
- * [Tap] on "Contacts" Tab to change Sort: Last Heard, A-Z, Last Msg
+ * [Tap] on "Contacts" Tab to change Sort: Last Heard, A-Z, Last Msg and Filter: Favorites
  * [Tap] on (individual Contact) for Details
+ * If there are unread Direct Messages you will see the Mail (envelope) icon in Red next to FAV USR etc.
  * Contact Name Color Code: Blue: Green: Orange:
 
 ## Msgs
@@ -34,7 +34,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
 
 ## Map
  * [Tap-and-Hold] to (slowly) pan the map 
- * [Tap] "<" or ">" or "^" or "v" to navigate through the map.
+ * [Tap] "<" or ">" or "^" or "v" to navigate through the map
  * [Tap] "+" or "-" to zoom (in) or (out)
 
 ## Mgmt
