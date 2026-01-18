@@ -43,4 +43,4 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
 ## Mgmt
  * [Tap] "<" or ">" to scroll through various Config/Status Pages
  * UI: [Tap] on "Timeout" or "UI Zoom" value to change: scroll through options with each tap
- * Advert: [Tap] on values under "Advert Heading" to change (switch on/off)
+ * Advert: [Tap] on values on right to change (switch on/off)
