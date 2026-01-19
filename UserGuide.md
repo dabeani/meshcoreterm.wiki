@@ -3,7 +3,6 @@
 ## Tested devices
 * LilyGO T-Deck (Plus) both referred to here as T-Deck
 * Seeed Studio SenseCap Indicator D1(L / Pro) referred to here as Indicator
-(due to limited access to devices not easy but possible with help of 'you')
 
 ## Notes
 You can control this device based on this firmware through the official MeshCore APP from all available platforms including the WEBUI.
