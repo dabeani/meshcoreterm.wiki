@@ -1,8 +1,8 @@
-# User Guide T-Deck and Indicator 
+# User Guide For T-Deck and Indicator 
 
 ## Tested devices
-* LilyGO T-Deck (Plus)
-* Seeed Studio SenseCap Indicator D1(L / Pro)
+* LilyGO T-Deck (Plus) both referred to here as T-Deck
+* Seeed Studio SenseCap Indicator D1(L / Pro) referred to here as Indicator
 (due to limited access to devices not easy but possible with help of 'you')
 
 ## Notes
@@ -12,8 +12,9 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
 ## General
  * [Tap] on "<" or ">" to scroll through pages
  * Config values can be changed by [tapping] on "Edit"
- * (LilyGO T-Deck) turn off display with [TAP] on the Trackball in the middle of the device, turn display on with either trackball or any keyboard keypress
- * Using a Stylus Pen with medium to large soft tip helps greatly with interaction on these devices
+ * T-Deck: turn off display with [TAP] on the Trackball, turn display on with either trackball or any keyboard keypress
+ * Indicator: turn display on/off with top button
+ * Note: Using a Stylus Pen with medium to large soft tip helps greatly with interaction on these devices
  * Indicator: when scrolling through long lists like Contacts, start swipe off screen (bottom/top) and swipe all the way to off screen (top/bottom) or you will usually get details on one of the items in the list.
 
 ## Status Bar
