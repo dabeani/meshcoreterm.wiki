@@ -23,7 +23,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * Contacts are "Auto Added" by default from discovered node adverts (based on the setting in the APP connector).
  * [Swipe] "Up" or "Down" to scroll through list
  * [Tap] on "Contacts" Tab to change Sort: Last Heard, A-Z, Last Msg and Filter: Favorites
- * [Tap] on (individual Contact) for Details
+ * [Tap] on (individual Contact) for Details - [Tap] on Msg to send DM ([Tap] on Send to enter text)
  * If there are unread Direct Messages you will see the Mail (envelope) icon in Red next to FAV USR etc.
  * To send a DM: [Tap] on Contact, [Tap] on Msg, [Tap] on Send, use popup keyboard (Indicator) v8 T-Deck just start typing after Msg no Send
  * Contact Name Color Code: Blue: Green: Orange:
@@ -41,6 +41,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * Node location colors: Gray:   Green:
 
 ## Mgmt
- * [Tap] "<" or ">" to scroll through various Config/Status Pages
+ * [Tap] on Mgmt tab to bring up Mgmt Menu Page then [Tap] on Button
+ * [Tap] "<" or ">" to scroll through various Config/Status Pages or [Tap] on Mgmt tab to return to Mgmt Menu
  * UI: [Tap] on "Timeout" or "UI Zoom" value to change: scroll through options with each tap
  * Advert: [Tap] on values on right to change (switch on/off)
