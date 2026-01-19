@@ -12,7 +12,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
 ## General
  * [Tap] on "<" or ">" to scroll through pages
  * Config values can be changed by [tapping] on "Edit"
- * (LilyGO T-Deck) turn off display with [TAP] on the Trackball in the middle of the device
+ * (LilyGO T-Deck) turn off display with [TAP] on the Trackball in the middle of the device, turn display on with either trackball or any keyboard keypress
  * Using a Stylus Pen with medium to large soft tip helps greatly with interaction on these devices
 
 ## Status Bar
