@@ -17,7 +17,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * Indicator: when scrolling through long lists like Contacts, start swipe off screen (bottom/top) and swipe all the way to off screen (top/bottom) or you will usually get details on one of the items in the list.
 
 ## Status Bar
- * [Tap] on "WiFi" or "BLE" to Switch (device reboots automatically to enable, WiFi needs SSID and Password to activate)
+ * [Tap] on "WiFi" or "BLE" to Switch (asks to reboot to enable, WiFi needs SSID and Password to activate)
  * On the right side you will find the battery indicator, [tapping] in it will cycle between "Battery percentage", "Battery Volts", "Duty-Cycle percentage"
 
 ## Contacts
