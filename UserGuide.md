@@ -48,7 +48,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * Advert: [Tap] on values on right to change (switch on/off)
  * Admin: you can check for and update FW on the T-Deck with a WiFi connection - no need to flash (scroll to bottom Actions)
  * Channels: Joined or Added Channels will show up under Msgs Tab under the default Public Channel
-* * Join: Have other node copy key and paste into DM. [Tap] on new msg then in msg detail tap on msg text (should be key). Will say 'Copied'. [Tap] on Mgmt->Channels then 'Join'. Dbl tap on Key text field to paste key from msg. [Tap] OK then enter Channel Name and OK.
+* * Join: Have other node copy key and paste into DM. [Tap] on new msg then in msg detail tap on msg text (should be key). Will say 'Copied'. [Tap] on Mgmt->Channels then 'Join'. Dbl tap on Key text field to paste key from msg then OK then enter Channel Name and OK.
 * * Add: [Tap] on Mgmt->Channels then 'Add' and enter Channel Name (# first for public hashtag Channel, name without # is Private) then OK.
 * * Share: [Tap] on Mgmt->Channels then 'Share' next to your Private Channel and OK to copy. [Tap] Contacts tab, [Tap] on Contact to share channel with, Msg, Send, then dbl tap in text field to paste key then OK to send DM with Private Channel key (invite).
 
