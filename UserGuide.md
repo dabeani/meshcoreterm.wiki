@@ -15,6 +15,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * Indicator: turn display on/off with top button
  * Note: Using a Stylus Pen with medium to large soft tip helps greatly with interaction on these devices
  * Indicator: when scrolling through long lists like Contacts, start swipe off screen (bottom/top) and swipe all the way to off screen (top/bottom) or you will usually get details on one of the items in the list.
+ * DM message groups (by node) are assigned a random color and the node in the list will change to that color for easier reference
 
 ## Status Bar
  * [Tap] on "WiFi" or "BLE" to Switch (asks to reboot to enable, WiFi needs SSID and Password to activate)
@@ -27,7 +28,6 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * [Tap] on (individual Contact) for Details - [Tap] on Msg to send DM ([Tap] on Send to enter text)
  * If there are unread Direct Messages you will see the Mail (envelope) icon in Red next to FAV USR etc.
  * To send a DM: [Tap] on Contact, [Tap] on Msg, [Tap] on Send, use popup keyboard (Indicator) v8 T-Deck just start typing after Msg no Send
- * Contact Name Color Code: Blue: Green: Orange:
 
 ## Msgs
  * [Tap] "<" or ">" (or Msgs Tab) to switch between Channels and Node DMs
