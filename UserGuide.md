@@ -28,6 +28,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * [Tap] on (individual Contact) for Details - [Tap] on Msg to send DM ([Tap] on Send to enter text)
  * If there are unread Direct Messages you will see the Mail (envelope) icon in Red next to FAV USR etc.
  * To send a DM: [Tap] on Contact, [Tap] on Msg, [Tap] on Send, use popup keyboard (Indicator) v8 T-Deck just start typing after Msg no Send
+ * Repeater Admin Menu: [Tap] on Contacts, select Repeater with a [Tap] - this opens the Contact detail view, and on this screen swipe from the middle - right to left. This opens the login prompt to the Repeater Admin Menu.
 
 ## Msgs
  * [Tap] "<" or ">" (or Msgs Tab) to switch between Channels and Node DMs
