@@ -19,16 +19,16 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
 
 ## Status Bar
  * [Tap] on "WiFi" or "BLE" to Switch (asks to reboot to enable, WiFi needs SSID and Password to activate)
- * On the right side you will find the battery indicator, [tapping] in it will cycle between "Battery percentage", "Battery Volts", "Duty-Cycle percentage"
+ * On the right side you will find the battery indicator, [tapping] it will cycle between "Battery percentage", "Battery Volts", "Duty-Cycle percentage"
 
 ## Contacts
- * Contacts are "Auto Added" by default from discovered node adverts (based on the setting in the APP connector).
+ * Contacts are "Auto Added" by default from discovered node adverts, you can change this settings when you [Tap] Mgmt and [Tap] on [Contacts], there you can change with a [Tap] on the setting what you want to change to enabled/disabled.
  * [Swipe] "Up" or "Down" to scroll through list
- * [Tap] on "Contacts" Tab to change Sort: Last Heard, A-Z, Last Msg and Filter: Favorites
+ * [Tap] on "Contacts" Tab to change Sort: Last Heard, A-Z, Last Msg and Filter: Favorites (and the rest of the contacts sorted by a-z)
  * [Tap] on (individual Contact) for Details - [Tap] on Msg to send DM ([Tap] on Send to enter text)
- * If there are unread Direct Messages you will see the Mail (envelope) icon in Red next to FAV USR etc.
+ * If there are unread Direct Messages you will see the Mail (envelope) icon in Red next to FAV USR etc. or with the general RED Mail indicator in the top-statusbar!
  * To send a DM: [Tap] on Contact, [Tap] on Msg, [Tap] on Send, use popup keyboard (Indicator) v8 T-Deck just start typing after Msg no Send
- * Repeater Admin Menu: [Tap] on Contacts, select Repeater with a [Tap] - this opens the Contact detail view, and on this screen swipe from the middle - right to left. This opens the login prompt to the Repeater Admin Menu.
+ * Repeater Admin Menu: [Tap] on Contacts, select Repeater with a [Tap], this opens the Contact detail view, and on this screen swipe from the middle - right to left. This opens the login prompt to the Repeater Admin Menu.
 
 ## Msgs
  * [Tap] "<" or ">" (or Msgs Tab) to switch between Channels and Node DMs
@@ -45,9 +45,9 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
 ## Mgmt
  * [Tap] on Mgmt tab to bring up Mgmt Menu Page then [Tap] on Button
  * [Tap] "<" or ">" to scroll through various Config/Status Pages or [Tap] on Mgmt tab to return to Mgmt Menu
- * UI: [Tap] on "Timeout" or "UI Zoom" value to change: scroll through options with each tap
+ * UI: [Tap] on "Timeout" or "UI Zoom" value to change: scroll through options with each [Tap]. There you can change the light indicators for new messages (display/physical-keyboard) blinking.
  * Advert: [Tap] on values on right to change (switch on/off)
- * Admin: you can check for and update FW on the T-Deck with a WiFi connection - no need to flash (scroll to bottom Actions)
+ * Admin: you can check for and update FW on the T-Deck with a WiFi connection - no need to flash, this works with a [Tap] fully automatically (scroll to bottom Actions)
  * Channels: Joined or Added Channels will show up under Msgs Tab under the default Public Channel
 * * Join: Have other node copy key and paste into DM. [Tap] on new msg then in msg detail tap on msg text (should be key). Will say 'Copied'. [Tap] on Mgmt->Channels then 'Join'. Dbl tap on Secret Key field to paste key from msg then OK then enter Channel Name and OK.
 * * Add: [Tap] on Mgmt->Channels then 'Add' and enter Channel Name (# first for public hashtag Channel, name without # is Private) then OK.
