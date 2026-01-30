@@ -14,7 +14,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * T-Deck: turn off display with [TAP] on the Trackball, turn display on with either trackball or any keyboard keypress
  * Indicator: turn display on/off with top button
  * Note: Using a Stylus Pen with medium to large soft tip helps greatly with interaction on these devices
- * Indicator: when scrolling through long lists like Contacts, start swipe off screen (bottom/top) and swipe all the way to off screen (top/bottom) or you will usually get details on one of the items in the list.
+ * Indicator: the touchscreen has a certain level of sensitivity that requires tapping and holding your finger and moving up or down slowly for scrolling.
  * DM message groups (by node) are assigned a random color and the node in the list will change to that color for easier reference
 
 ## Status Bar
