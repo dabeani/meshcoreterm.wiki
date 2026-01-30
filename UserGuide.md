@@ -44,8 +44,8 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * Note: Map tile files should be organized in folder names by zoom level (6, 10, etc) and all placed in a 'tiles' folder in root of SD card
 
 ## Mgmt
- * [Tap] on Mgmt tab to bring up Mgmt Menu Page then [Tap] on Topic Button. [Tap] on any blue button to change value or status for any detail item in Topic List
- * [Tap] "<" or ">" to scroll through various Config/Status Pages or [Tap] on Mgmt tab to return to Mgmt Menu
+ * [Tap] on Mgmt tab to bring up Mgmt Menu Page then [Tap] on Topic Button. [Tap] on a specific Topic Button then [Tap] on any blue button to change value or status for any detail item in each Topic List
+ * [Tap] on "<" or ">" to scroll through various Topic Pages or [Tap] on Mgmt tab to return to Mgmt Menu
  * Admin: you can check for and update FW on the T-Deck with a WiFi connection - no need to flash, this works with a [Tap] fully automatically (scroll to bottom Actions)
  * Channels: Joined or Added Channels will show up under Msgs Tab under the default Public Channel
 * * Join: Have other node copy key and paste into DM. [Tap] on new msg then in msg detail tap on msg text (should be key). Will say 'Copied'. [Tap] on Mgmt->Channels then 'Join'. Dbl tap on Secret Key field to paste key from msg then OK then enter Channel Name and OK.
