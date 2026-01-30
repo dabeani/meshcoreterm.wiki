@@ -22,7 +22,7 @@ Therefore, if some functions are not yet / not implemented, feel free to manage 
  * On the right side you will find the battery indicator, [tapping] it will cycle between "Battery percentage", "Battery Volts", "Duty-Cycle percentage"
 
 ## Contacts
- * Contacts are "Auto Added" by default from discovered node adverts. You can change this in Mgmt->Contacts by tapping on Enabled/Disabled. If set to Disabled, you can search for and add Contacts from Adverts by a long [Tap] (3 sec) on the Contacts Tab.
+ * Contacts are "Auto Added" by default from discovered node adverts. You can change this in Mgmt->Contacts by tapping on Enabled/Disabled. If set to Disabled, you can search for and add Contacts from Node Adverts by a long [Tap] (3 sec) on the Contacts Tab. Long [Tap] again on Discovered tab to switch back to Contacts.
  * [Swipe] "Up" or "Down" to scroll through list
  * [Tap] on "Contacts" Tab to change Sort: Last Heard, A-Z, Last Msg and Filter: Favorites (and the rest of the contacts sorted by a-z)
  * [Tap] on (individual Contact) for Details - [Tap] on Msg to send DM ([Tap] on Send to enter text)
