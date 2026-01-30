@@ -1,1 +1,1 @@
-Welcome to the meshcore wiki!
+Welcome to the MeshCore Terminal ("MC Term" for short) wiki!
