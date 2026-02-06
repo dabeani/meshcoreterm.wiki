@@ -45,17 +45,6 @@ Now you should be able to send and receive messages!
 
 ---
 
-## Main Interface
-
-The GUI is organized into **four main tabs** accessed via the tab bar at the bottom of the screen:
-
-1. [**Contacts**](#contacts-tab) - View and message mesh network contacts
-2. [**Msgs**](#messages-tab) - Messages: See Channel messages and Direct messages (DM's)
-3. [**Map**](#map-tab) - Geographic view of mesh nodes with GPS
-4. [**Mgmt**](#management-tab) - Management: Settings, configuration, and system info
-
----
-
 ## Navigation
 
 ### Touch Devices
@@ -76,6 +65,10 @@ The GUI is organized into **four main tabs** accessed via the tab bar at the bot
 - **Top Button**: Toggle display on/off (button on device housing)
 
 ---
+
+## Main Interface
+
+The GUI is divided into a [status bar](#status-bar), main display section, and navigation [tabs](#tabs-features).
 
 ## Status Bar
 
@@ -98,9 +91,14 @@ The status bar at the top displays real-time information:
   - **Battery Percentage** (e.g., `85%`)
   - **Duty Cycle Mode** (shows real-time radio duty cycle when transmitting)
 
----
-
 ## Tabs & Features
+
+There are four main tabs that can be accessed via the tab bar at the bottom of the screen.
+
+1. [**Contacts**](#contacts-tab) - View and message mesh network contacts
+2. [**Msgs**](#messages-tab) - Messages: See Channel messages and Direct messages (DM's)
+3. [**Map**](#map-tab) - Geographic view of mesh nodes with GPS
+4. [**Mgmt**](#management-tab) - Management: Settings, configuration, and system info
 
 ### Contacts Tab
 
@@ -146,21 +144,21 @@ Tap a contact to open detailed information:
 4. Message appears in your conversation history
 
 #### Discovered Nodes
-- Long-press **CONTACTS** header to toggle between normal contacts and recently discovered advertised nodes
+- Long-press the **Contacts** tab to toggle between the list with all added contacts and recently discovered advertised nodes
 - Discovered nodes show available repeaters and other mesh services
 
 ---
 
 ### Channels Tab
 
-Join mesh channels and participate in group conversations.
+Join mesh channels to participate in group conversations and send DM's to your contacts.
 
 #### Default Channel
 - **Public Channel**: Built-in default channel (channel 0)
 - All devices on the mesh can see public channel messages
 
 #### Joining Channels
-1. Tap **CHANNELS** header or **+** button
+1. Tap **Channels** header or **+** button
 2. Enter channel name or select from list
 3. Tap **JOIN** to add channel to your list
 
@@ -178,8 +176,6 @@ Join mesh channels and participate in group conversations.
 #### Managing Channels
 - **Leave Channel**: Long-press channel → select Leave/Delete option
 - **Clear Messages**: Clear channel message history (per-channel)
-
----
 
 ### Map Tab
 
@@ -201,9 +197,9 @@ Interactive geographic map showing mesh node locations (requires GPS).
 
 **Keyboard Controls (T-Deck Plus):**
 - **W/A/S/D**: Pan map (up/left/down/right)
-- **O**: Zoom out (decrease zoom level)
-- **I**: Zoom in (increase zoom level)
-- **R**: Center map on your location ("ME")
+- **O**: Zoom out (decrease zoom level) (note: see open issue [#79](https://github.com/dabeani/meshcore/issues/79))
+- **I**: Zoom in (increase zoom level) (note: see open issue [#79](https://github.com/dabeani/meshcore/issues/79))
+- **R**: Reset map to center on your location ("ME")
 - **T**: Toggle altitude bar overlay
 - **K**: Toggle keyboard overlay display
 
@@ -226,8 +222,6 @@ Interactive geographic map showing mesh node locations (requires GPS).
 #### Map Banners
 - **No SD Card**: Red banner when SD card is not detected
 - **No GPS Fix**: Yellow banner when GPS is searching
-
----
 
 ### Management Tab
 
@@ -400,6 +394,7 @@ The GUI includes automatic touch dropout filtering:
 - **Lower Brightness**: Reduces power consumption significantly
 - **Shorter Display Timeout**: Auto-off screen faster
 - **Disable Sounds**: Save power on devices with buzzers/speakers
+- **Shorter flash notification**: enable a short blink of the keyboard only under Mgmt → UI → Light → Keyboard blink and turn off Display blink
 
 ### Map Usage
 - **Keyboard Pan/Zoom**: Faster and more precise than touch on T-Deck Plus
