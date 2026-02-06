@@ -23,15 +23,25 @@
 
 ## Getting Started
 
+### Supported devices
+MC Term is developed for the following devices:
+* LilyGO T-Deck (Plus) both referred to here as T-Deck
+* Seeed Studio SenseCap Indicator D1(L / Pro) referred to here as Indicator
+
 ### Initial Setup
 - On first boot, the GUI displays a splash screen for 2.5 seconds
 - Default settings are loaded from NVS (flash) or SD card if available
 - The interface starts on the **Contacts** tab
+- Make sure to set a device name by going to Mgmt → Global → Name and tapping Edit
+- Make sure to set configure the correct Radio settings under Mgmt → Radio and use the following settings:
+  - Freq: 869.618
+  - BW: 62.5
+  - SF: 8
+  - CR: 8
+  - Power: 22
+- Configure Channels by going to Mgmt → Channels and tapping "Add channel"
 
-### Display Controls
-- **Brightness**: Long-press battery indicator → cycle brightness levels
-- **Screen Timeout**: Configurable in Management → UI → Display Timeout
-- **Display Blink**: Optional notification blink (Management → UI → Display Blink)
+Now you should be able to send and receive messages!
 
 ---
 
@@ -39,10 +49,10 @@
 
 The GUI is organized into **four main tabs** accessed via the tab bar at the bottom of the screen:
 
-1. **Contacts** (👤) - View and message mesh network contacts
-2. **Channels** (📻) - Join channels and view channel messages  
-3. **Map** (🗺️) - Geographic view of mesh nodes with GPS
-4. **Management** (⚙️) - Settings, configuration, and system info
+1. [**Contacts**]() - View and message mesh network contacts
+2. **Msgs** - Messages: See Channel messages and Direct messages (DM's)
+3. **Map** - Geographic view of mesh nodes with GPS
+4. **Mgmt** - Management: Settings, configuration, and system info
 
 ---
 
@@ -54,10 +64,12 @@ The GUI is organized into **four main tabs** accessed via the tab bar at the bot
 - **Swipe/Scroll**: Navigate long lists (contacts, messages, logs)
 - **Pinch**: Not supported (use on-screen zoom buttons on Map)
 
-### T-Deck Plus (Keyboard + Trackball)
+### T-Deck (Keyboard + Trackball)
 - **Keyboard**: Full QWERTY input, text editing
 - **Trackball**: Navigation (up/down/left/right)
 - **Trackball Press**: Select/confirm
+- **Switch**: Use the switch on the right side to turn the T-Deck on and off
+- **Button**: Use the button on the left side to reboot the T-Deck
 
 ### SenseCap Indicator
 - **Touchscreen**: Primary navigation
@@ -73,18 +85,18 @@ The status bar at the top displays real-time information:
 - **Node Name**: Your device's mesh network name
 - **Temporary Override**: Shows alerts/notifications (auto-clears after timeout)
 
-### Right Side (Switchable)
-- **Battery Mode** (default):
-  - Voltage (e.g., `4.15V`) or Percentage (e.g., `85%`)
-  - Toggle format: Long-press battery indicator
-- **Duty Cycle Mode**:
-  - Shows real-time radio duty cycle (when transmitting)
-  - Long-press battery to switch modes
-
-### Icons
-- **WiFi**: WiFi connection status (ESP32 devices)
-- **GPS**: GPS fix status (when GPS is available)
-- **SD Card**: SD card presence/status
+### Right Side
+- **Messages** icon (envelope)
+  - White envelope if you have unread Channel messages
+  - Red envelope if you have unread DM's
+- **Connectivity** (WiFi or Bluetooth connection status, tap icon to toggle between modes)
+  - It is indicated with a rectangle which mode is activated (bluetooth or WiFi)
+  - It is indicated with blue if the mode is active, but not connected
+  - It is indicated with green if the mode is active and connected
+- Battery/duty cycle (tap battery icon to cycle through modes)
+  - **Battery Voltage** (e.g., `4.15V`) (default)
+  - **Battery Percentage** (e.g., `85%`)
+  - **Duty Cycle Mode** (shows real-time radio duty cycle when transmitting)
 
 ---
 
@@ -440,6 +452,13 @@ The GUI includes automatic touch dropout filtering:
 - **LilyGo T-Deck Plus**: 320x240 touchscreen + keyboard + trackball
 - **SenseCap Indicator**: 480x480 touchscreen + top button
 - **Other ESP32**: Various display sizes with auto-scaling via UI Zoom
+
+
+### Display Controls
+- Optionally, configure WiFi by going to Mgmt → WiFi → SSID/password and tapping Edit to enter the SSID and password
+- **Screen Timeout**: Configurable in Management → UI → Display Timeout
+- **Display Blink**: Optional notification blink (Management → UI → Display Blink)
+
 
 ---
 
