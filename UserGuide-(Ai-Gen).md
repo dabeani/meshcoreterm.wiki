@@ -50,9 +50,9 @@ Now you should be able to send and receive messages!
 The GUI is organized into **four main tabs** accessed via the tab bar at the bottom of the screen:
 
 1. [**Contacts**](#contacts-tab) - View and message mesh network contacts
-2. **Msgs** - Messages: See Channel messages and Direct messages (DM's)
-3. **Map** - Geographic view of mesh nodes with GPS
-4. **Mgmt** - Management: Settings, configuration, and system info
+2. [**Msgs**](#messages-tab) - Messages: See Channel messages and Direct messages (DM's)
+3. [**Map**](#map-tab) - Geographic view of mesh nodes with GPS
+4. [**Mgmt**](#management-tab) - Management: Settings, configuration, and system info
 
 ---
 
