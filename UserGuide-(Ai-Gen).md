@@ -253,7 +253,7 @@ System configuration, logs, and advanced settings.
 - **Brightness**: Cycle display brightness (also via long-press battery)
 - **Display Timeout**: Screen auto-off time (10s, 30s, 1m, 2m, 5m, 10m, Never)
 - **UI Zoom**: Interface scaling (100%, 125%, 150%, 175%, 200%)
-- **Keyboard Blink**: Blink keyboard backlight on new message (T-Deck Plus)
+- **Keyboard Blink**: Blink keyboard backlight on new message (T-Deck)
 - **Display Blink**: Blink display on new message
 - **Map Nav Buttons**: Show/hide map navigation D-pad
 - **Map Zoom Buttons**: Show/hide map +/- buttons
@@ -304,7 +304,7 @@ All user preferences are stored with version tracking to prevent conflicts betwe
 ### Lock Screen Features
 Protect your device from accidental input with the lock screen overlay.
 
-#### Manual Lock (T-Deck Plus)
+#### Manual Lock (T-Deck)
 - tap on the lockscreen to unlock for 2 seconds
 
 #### Autolock
@@ -337,7 +337,7 @@ Configure automatic locking after inactivity.
 
 ## Keyboard Shortcuts
 
-### T-Deck Plus Keyboard Shortcuts
+### T-Deck Keyboard Shortcuts
 
 #### Map Tab
 - **W**: Pan up
@@ -397,7 +397,7 @@ The GUI includes automatic touch dropout filtering:
 - **Shorter flash notification**: enable a short blink of the keyboard only under Mgmt → UI → Light → Keyboard blink and turn off Display blink
 
 ### Map Usage
-- **Keyboard Pan/Zoom**: Faster and more precise than touch on T-Deck Plus
+- **Keyboard Pan/Zoom**: Faster and more precise than touch on T-Deck
 - **Altitude Bar**: Use **T** key to show/hide elevation data
 - **Follow-Me Default**: Enable in settings for automatic map centering
 - **Zoom Persistence**: Zoom level automatically saves to flash/SD
@@ -419,7 +419,7 @@ The GUI includes automatic touch dropout filtering:
 
 ### Display & Interaction
 - **Soft-Off**: On touch devices, display turns off but touch remains active for wake
-- **Keyboard Backlight**: T-Deck Plus keyboard brightness follows display brightness (respects soft-off)
+- **Keyboard Backlight**: T-Deck keyboard brightness follows display brightness (respects soft-off)
 - **Blink Notifications**: Enable display/keyboard blink for visual message alerts
 
 ### Troubleshooting
@@ -444,7 +444,7 @@ The GUI includes automatic touch dropout filtering:
 - Sync version prevents conflicts
 
 ### Display Support
-- **LilyGo T-Deck Plus**: 320x240 touchscreen + keyboard + trackball
+- **LilyGo T-Deck**: 320x240 touchscreen + keyboard + trackball
 - **SenseCap Indicator**: 480x480 touchscreen + top button
 - **Other ESP32**: Various display sizes with auto-scaling via UI Zoom
 
