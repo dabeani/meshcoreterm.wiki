@@ -34,12 +34,12 @@ MC Term is developed for the following devices:
 - The interface starts on the **Contacts** tab
 - Make sure to set a device name by going to Mgmt → Global → Name and tapping Edit
 - Make sure to set configure the correct Radio settings under Mgmt → Radio and use the following settings:
-  - Freq: 869.618
-  - BW: 62.5
-  - SF: 8
-  - CR: 8
+  - Freq (frequency): 869.618
+  - BW (bandwidth): 62.5
+  - SF (spreading factor): 8
+  - CR (coding rate): 8
   - Power: 22
-- Configure Channels by going to Mgmt → Channels and tapping "Add channel"
+- Configure Channels by going to Mgmt → Channels and tapping "Add channel". The Public channel is configured by default and cannot be deleted.
 
 Now you should be able to send and receive messages!
 
@@ -47,7 +47,7 @@ Now you should be able to send and receive messages!
 
 ## Navigation
 
-### Touch Devices
+### General navigation for touch devices
 - **Tap**: Select items, open contacts, switch tabs
 - **Long-Press**: Additional options (e.g., long-press battery for brightness)
 - **Swipe/Scroll**: Navigate long lists (contacts, messages, logs)
@@ -58,7 +58,7 @@ Now you should be able to send and receive messages!
 - **Trackball**: Navigation (up/down/left/right)
 - **Trackball Press**: Select/confirm
 - **Switch**: Use the switch on the right side to turn the T-Deck on and off
-- **Button**: Use the button on the left side to reboot the T-Deck
+- **Side Button**: Use the button on the left side to reboot the T-Deck
 
 ### SenseCap Indicator
 - **Touchscreen**: Primary navigation
@@ -83,7 +83,7 @@ The status bar at the top displays real-time information:
   - White envelope if you have unread Channel messages
   - Red envelope if you have unread DM's
 - **Connectivity** (WiFi or Bluetooth connection status, tap icon to toggle between modes)
-  - It is indicated with a rectangle which mode is activated (bluetooth or WiFi)
+  - It is indicated with a rectangle which mode is activated (Bluetooth or WiFi)
   - It is indicated with blue if the mode is active, but not connected
   - It is indicated with green if the mode is active and connected
 - Battery/duty cycle (tap battery icon to cycle through modes)
@@ -112,55 +112,76 @@ View and interact with mesh network nodes that have been discovered or manually 
   - **Last Message**: Most recent message first  
   - **Favorites Only**: Show only favorited contacts
 
-#### Contact Colors (List View)
-- **White/Light**: Active contact with recent activity
-- **Gray/Dim**: Inactive contact (no recent packets)
-- **Yellow Star (⭐)**: Favorited contact
+#### Contact Details (List View)
+The contact list shows the following details
+- Contact name
+- Contact type
+  - USR: Companion device
+  - RPT: Repeater
+  - SVR: Room server
+- FAV: Contact favorite
+- Last heard in hours or minutes
+- Route
+  - FLD: Flood
+  - xH: Hops where x is the number of hops
+- GPS: indicates the contact has a location set
 
 #### Contact Detail View
 Tap a contact to open detailed information:
 
 **Information Displayed:**
-- Node name and public key (truncated)
+- Node name and type (USR/RPT/SVR)
 - Last heard time (e.g., "5m ago", "2h ago")
-- Signal strength (SNR) and RSSI
-- Battery voltage
-- GPS coordinates (if available)
 - Telemetry data (environment, location permissions)
+- GPS coordinates (if available)
+- Range in km and Bearing in degrees
+- Public key
 
 **Action Buttons:**
-- **MSG**: Send direct message to contact
-- **PATH**: View/reset routing path
-- **FAV**: Toggle favorite status
-- **DEL**: Delete contact from list
-- **TPERM**: Toggle telemetry permissions (allow/deny location & environment data)
-- **PING**: Send ping to measure round-trip time
-- **MAP**: Jump to contact's location on map (if GPS available)
+- **Back**: Takes you back to the Contact list
+- **Msg**: Send direct message to contact
+- **Telem**: Request telemetry (might fail if your companion device does not have the required permissions to retrieve telemetry, or if the target device is out of range or not responding (for example, it's turned off)
+- **Tperm**: Toggle telemetry permissions (allow/deny location & environment data)
+- **Map**: Jump to contact's location on map (if the node's GPS location available)
+- **Fav**: Toggle favorite status
+- **Remove**: Delete contact from list
 
 #### Sending Messages
-1. Tap contact → **MSG** button
-2. Type message using on-screen keyboard or hardware keyboard
+1. Tap contact → **Msg** button
+2. Tap "Send" or just start typing your message using on-screen keyboard or hardware keyboard
 3. Press **Enter** or tap **OK** to send
-4. Message appears in your conversation history
+4. Message appears in your conversation history. Note: messages are not yet persistent and will be lost upon restarting the device.
+5. You can also send a pre-configured message with "Custom". See Mgmt → UI Comst QuickSend to configure the pre-defined message.
 
 #### Discovered Nodes
 - Long-press the **Contacts** tab to toggle between the list with all added contacts and recently discovered advertised nodes
-- Discovered nodes show available repeaters and other mesh services
+- Tap **Discovered** to toggle between **A-Z** sorting and **Last heard**
 
 ---
 
-### Channels Tab
+### Msgs Tab
 
 Join mesh channels to participate in group conversations and send DM's to your contacts.
 
 #### Default Channel
-- **Public Channel**: Built-in default channel (channel 0)
+- **Public Channel**: Built-in default channel (channel #0)
 - All devices on the mesh can see public channel messages
 
 #### Joining Channels
-1. Tap **Channels** header or **+** button
-2. Enter channel name or select from list
-3. Tap **JOIN** to add channel to your list
+To add a channel from the Msgs tab:
+1. Hold the Msgs tab until you are prompted for a Secret key.
+2. Fill in the secret key of your channel and confirm with OK or Enter
+3. Fill in the channel name and confirm with OK or Enter
+4. If the channel name and key match, the channel is added to the list
+
+Alternatively, to add a public channel:
+1. Go to Mgmt → Channels → Add channel
+2. Provide the channel name and confirm with OK or Enter
+
+To add a private channel:
+1. Go to Mgmt → Channels → Join channel
+2. Provide the channel secret key and confirm with OK or Enter
+2. Provide the channel name and confirm with OK or Enter
 
 #### Channel List
 - Shows all joined channels with unread message counts
@@ -172,10 +193,6 @@ Join mesh channels to participate in group conversations and send DM's to your c
 2. Type message using keyboard
 3. Press **Enter** or tap **OK**
 4. Message broadcasts to all channel members
-
-#### Managing Channels
-- **Leave Channel**: Long-press channel → select Leave/Delete option
-- **Clear Messages**: Clear channel message history (per-channel)
 
 ### Map Tab
 
