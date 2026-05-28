@@ -34,6 +34,8 @@
    - [Relationship to the GUI](#51-relationship-to-the-gui)
    - [Accessing the WebUI](#52-accessing-the-webui)
    - [Feature Overview](#53-feature-overview)
+   - [WebUI Map Tab](#531-webui-map-tab)
+   - [WebUI Keyboard Shortcuts](#532-webui-keyboard-shortcuts)
    - [Remote Usage](#54-remote-usage)
 6. [Features & Capabilities](#6-features--capabilities)
    - [Messaging](#61-messaging)
@@ -343,10 +345,13 @@ Tap any contact to open its detail panel. The panel has up to two swipeable sub-
 | Telemetry | Latest temperature, humidity, CO₂, and TVOC values (if telemetry is shared) |
 | Path | Current routing path with intermediate hop identifiers |
 
+If a contact was removed while you had its detail open (for example after **auto-add** / **purge** ran on another tab), the detail view shows **Contact missing** with a visible **Back** button and returns to the list when you tap **Back** or anywhere on the header row.
+
 **Action buttons on Page 0:**
 
 | Button | Action |
 |--------|--------|
+| **Back** | Return to the contact list |
 | **MSG** | Open a direct-message composer to this contact |
 | **PATH** | View the current routing path; tap again to force a path reset |
 | **FAV** | Toggle the favourite star |
@@ -452,11 +457,24 @@ Displays all joined channels, each showing:
 - For a channel with a pre-shared key (PSK): enter the channel name and its base64-encoded key
 
 **Inside a transcript:**
+
+The header row (channel and DM threads) provides:
+
+| Button | Action |
+|--------|--------|
+| **Back** | Return to the channel or user list |
+| **Read** | Mark every message in this thread as read (clears unread badges) |
+| **Newest** | Jump scroll to the latest message at the bottom |
+| **Custom** (or **Qck** on narrow screens) | Send the configured quick-send phrase without opening the editor |
+| **Send** | Open the message composer |
+
 - Messages are displayed in IRC-style with sender names coloured consistently by node identity
 - `#hashtag` references in messages are highlighted; tap one to get a prompt to join that channel
 - Tap any message to view the full text along with path information, SNR/RSSI, the sender's timestamp, and the list of overheard repeaters for that packet
 - **Long-press the Back arrow** in the header to clear the entire channel transcript (confirmation required)
 - **Long-press the channel name** in the header to delete the channel from your device (confirmation required)
+
+> **Phone / WebUI companion:** While Wi‑Fi or BLE companion transport is **connected**, new messages received on the device are stored as **already read**, so the on-device unread count stays lower after you read traffic on the phone app. Messages you read only on the phone **before** disconnecting are not synced as read — use **Read** on the device thread if badges remain.
 
 > **Note:** The **Public** channel is the default open channel shared by all MeshCore nodes. It is automatically restored if deleted.
 
@@ -516,12 +534,21 @@ The Map tab shows an interactive geographic view of all GPS-enabled mesh nodes.
 | `R` | Re-centre on your location |
 | `T` | Toggle the altitude bar |
 
+#### Route overlay (message path)
+
+From a **DM or channel message detail** view, tap the **Path:** line to open the Map tab with that message's hop path drawn. While the overlay is active:
+
+- Hop repeaters are highlighted with numbered markers and connecting lines.
+- Only contacts on that path remain visible on the map.
+
+To return to the normal map (all GPS contacts), **leave the Map tab** (switch to Contacts, Messages, etc.). The overlay clears automatically when you re-enter Map.
+
 #### Map Tiles
 
 The map renders from two sources:
 
 1. **SD card** — slippy-tile image files stored in the standard `{z}/{x}/{y}.png` directory hierarchy. The root tiles directory is configurable in **Mgmt → Map → Tiles Folder**. The GUI caches up to 32 tiles in device RAM (LRU eviction) to minimise repeated SD card reads during panning.
-2. **Network** — tiles downloaded in real time from OpenStreetMap over WiFi. Enable this in **Mgmt → Map → Network Tiles**. Network tile fetching is only available when WiFi is connected.
+2. **Network** — tiles downloaded from OpenStreetMap over WiFi when **Network Tiles** is enabled and WiFi is connected. Missing tiles are fetched on demand and, when **Local Tiles** is also enabled, saved under **Tiles Folder** on the storage selected by **Primary Disk** (internal flash or SD card).
 
 On devices without an SD card and without WiFi connectivity, the map will display a grid background without imagery, but node positions are still plotted correctly.
 
@@ -581,7 +608,7 @@ The overview has **three pages** (dots under the header). Swipe horizontally on 
 - **Set private key** — paste a 128-character hex private key to replace the node identity (advanced; use with care).
 - **Admin** — read-only system information: uptime, **FW-MC** / **FW-MOD**, heap, PSRAM, flash, sketch size, CPU, chip, last reset reason.
 - **Actions → Storage** — summary of prefs/contacts/message stores.
-- **Primary Disk** (when SD is supported) — choose whether the authoritative **binary** prefs blob lives on **internal flash** or **SD card**. A human-readable copy is always kept at **`/MCTerm/prefs.txt`** on SD when a card is present (see §8.1). Switching primary store copies **all** managed settings (radio/node prefs, UI options, region scopes, contacts, channels, identity, advert blobs, WiFi profiles, and the full `meshcore` NVS namespace); follow on-screen progress if shown.
+- **Primary Disk** (when SD is supported) — choose whether the authoritative **binary** prefs blob lives on **internal flash** or **SD card**. A human-readable copy is always kept at **`/MCTerm/prefs.txt`** on SD when a card is present (see §8.1). Switching primary store copies **all** managed settings (radio/node prefs, UI options, region scopes, contacts, channels, identity, advert blobs, WiFi profiles, and the full internal `meshcore` settings namespace); follow on-screen progress if shown.
 - **Reboot** — restarts the device (confirm with a second tap where prompted).
 - **OTA Update** — when compiled in and WiFi is connected with credentials set, downloads firmware over WiFi from **Global** (not available on all builds).
 
@@ -604,7 +631,8 @@ WiFi settings are stored in **saved profiles**. The main screen edits the **acti
 | **SSID** | (Station mode) Tap **Edit** to enter the upstream WiFi network name. |
 | **Password** | (Station mode) Tap **Edit** to enter the network password. |
 | **IP Mode** | (Station mode) **DHCP** or **Static**; when Static, edit IP, subnet, gateway, and DNS fields below. |
-| **WebUI** | Enable or disable the on-device HTTP/WebSocket server (must be enabled to use the browser UI over WiFi). |
+| **WebUI** | Enable or disable the WebUI feature (persisted). Does not bind port 80 by itself. |
+| **WebUI Server** | Read-only: **Running** = HTTP/WebSocket listener active; **Stopped** = disabled, not on WiFi, or no IP yet. |
 | **Live status** | **Role**, link state, IP, and mode-specific fields (AP: stations count; STA: RSSI) when WiFi transport is active on this boot. |
 
 **Access Point mode:** The device hosts its own WiFi network. Connect a phone or PC to the AP SSID, then open the WebUI at **`http://192.168.4.1`** (when WebUI is enabled). The same URL works whenever the status line shows the AP address.
@@ -667,12 +695,12 @@ The WebUI **WiFi** page mirrors these fields (Mode, AP SSID/password, STA SSID/p
 | Zoom Btn | Show or hide +/− zoom buttons on the Map tab |
 | Def. Follow Me | Re-centre on your position when a new GPS fix arrives (if follow mode is active) |
 | Tiles Folder | Current SD tiles root; tap **Open** for the folder browser (**Use** / **Cancel**) |
-| Local Tiles | Read map tiles from **Tiles Folder** on SD |
-| Network Tiles | Download missing tiles from OpenStreetMap over WiFi when allowed |
+| Local Tiles | Read tiles from **Tiles Folder**; also required to **save** network downloads into that cache |
+| Network Tiles | Download missing tiles from OpenStreetMap over WiFi when connected |
 
 **Altitude bar:** On the Map tab, press **`T`** (T-Deck Plus keyboard) to toggle the altitude bar. The WebUI exposes the same as **Alt Info Bar** under **Mgmt → Map**.
 
-**Route overlay:** In a DM or channel message detail view, tap the **Path:** line to open the Map tab with that message's hop path drawn. While the path is shown, only contacts on the path remain visible. The WebUI offers the same via **Show Path On Map** on message detail.
+**Route overlay:** Same behaviour as on the Map tab — see [§4.6 Route overlay](#route-overlay-message-path). In the WebUI, open a message detail and use **Show Path On Map**; clear with **Clear Path** or **Alt+C** — see [§5.3.1](#531-webui-map-tab).
 
 ---
 
@@ -893,12 +921,15 @@ The CLI is primarily an advanced diagnostic and configuration tool.
 
 Available on builds with SD backup support (overview page 1 corner tile, or page 19 in the page index). The WebUI **Debug** page occupies the same index in the browser UI; backup is on-device only.
 
+The page title **Backup** is centred in the header between the pager arrows (same layout as the Log page).
+
 | Control | Description |
 |---------|-------------|
-| **New** (header) | Create a new backup slot on SD (progress spinner with file counts) |
-| **Refresh** (header) | Rescan backup slot list |
-| Slot list | Tap a slot to select; **Restore**, **Delete**, **Deselect** on the bottom row |
-| Confirm overlays | **Restore!** / **Delete!** with **Cancel**; restore reboots the device |
+| **New** (bottom row) | Create a new backup slot on SD (progress spinner with file counts) |
+| **Refresh** (bottom row) | Rescan backup slot list |
+| Slot list | Tap a slot to select it |
+| **Restore** / **Delete** / **Deselect** (bottom row) | Active when a slot is selected; **Restore** or **Delete** opens a confirm step |
+| Confirm step | Bottom row shows only **Restore!** or **Delete!** plus **Cancel** until you proceed or cancel; restore reboots the device |
 
 Backup slots are full SPIFFS-style snapshots. They are **not** the same as day-to-day settings sync via **`/MCTerm/prefs.txt`** (see §8.1). Use **Backup** for periodic full restores; copy **`prefs.txt`** alone for a lightweight settings export.
 
@@ -1034,7 +1065,7 @@ On touchscreen devices, the display enters **soft-off** (zero brightness) after 
 | Double-tap empty editor area | Paste from clipboard |
 | Swipe up/down | Scroll any list or log |
 | Swipe left/right | Switch sub-pages (Mgmt, Contact detail, Channels) |
-| Drag on map | Pan map |
+| Drag on map | Pan map | Alt + s
 
 #### Scroll Gating
 
@@ -1094,24 +1125,53 @@ The WebUI offers the same five main sections as the on-device GUI: **Contacts**,
 
 ### 5.2 Accessing the WebUI
 
-**When connected to an existing WiFi network:**
+The on-device **HTTP/WebSocket server** (port 80) starts only when **both** are true:
 
-1. Ensure the device WiFi is configured and connected (Mgmt → WiFi).
-2. Note the IP address shown in the WiFi Status line (e.g. `192.168.1.45`).
-3. On any device on the same network, open a web browser and navigate to `http://192.168.1.45`.
-4. The WebUI loads automatically. No login is required on trusted networks.
+1. **WebUI** is **Enabled** (**Mgmt → WiFi → WebUI** — default is often **disabled** on first boot).
+2. **WiFi** is the **active transport** (not BLE or Off) and the link has a usable IP (Station associated or Access Point running, e.g. `192.168.4.1`).
+
+Enabling **WebUI** while the device is on **BLE** turns the setting on but does **not** start the server. After you switch transport to **WiFi** and the link has an IP, the server starts automatically. **Mgmt → WiFi → WebUI Server** shows **Running** only when the listener is actually bound; **Enabled** with **Stopped** means waiting for WiFi or an IP.
+
+Anyone who can reach the device IP on the LAN can open the login page; **you must sign in** before data or settings are available.
+
+**Prerequisites**
+
+1. **WiFi** transport selected and up (Station or AP) — see [§8.3](#83-wifi-profile-management).
+2. **WebUI: Enabled** on the device.
+3. The device's **BLE PIN** (Mgmt → BLE → **BLE PIN**, or **Mgmt → Global**). This is the WebUI password.
+
+**When connected to an existing WiFi network (Station mode):**
+
+1. Connect the device to your WiFi (active WiFi profile, Station mode).
+2. On the device, note the IP in **Mgmt → WiFi** (e.g. `192.168.1.45`) or use the address your router assigned.
+3. On a phone or PC on the **same network**, open a browser: `http://<device-ip>` (example: `http://192.168.1.45`).
 
 **When using the device as a WiFi access point:**
 
-1. Set the active WiFi profile to **Access Point** mode (**Mgmt → WiFi → Mode**, or **WebUI → WiFi → Mode**).
-2. Note the **AP SSID** and **AP Password** (defaults: node name and BLE PIN–based password; see [§8.3](#83-wifi-profile-management)).
-3. Enable **WebUI** if it is off.
-4. Boot or switch transport to **WiFi**. Connect your phone or computer to the device's AP network.
-5. Navigate to `http://192.168.4.1` in your browser.
+1. Use a WiFi profile in **Access Point** mode; connect clients to the AP SSID (see [§8.3](#83-wifi-profile-management)).
+2. Open `http://192.168.4.1` in the browser (typical AP address when the status line shows the AP is up).
 
-**Authentication:**
+**Login (required)**
 
-The WebUI uses a session token handshake to authenticate the browser. This is handled automatically on first load. If the connection is lost, the browser reconnects and re-authenticates transparently with an exponential backoff starting at 1.5 seconds.
+The first screen is the **MeshCore WebUI** login overlay:
+
+| Field | Value |
+|-------|--------|
+| **User** | `admin` (fixed; shown on the form) |
+| **Password** | The device's **6-digit BLE PIN** (same PIN used for BLE pairing) |
+
+Tap **Login**. On success, the overlay closes and the WebUI loads contacts, channels, map, and management pages. A **session token** is stored in the browser (`localStorage`); the next visit on the same browser may skip the login step until that token expires or is cleared.
+
+Wrong credentials show **Login failed**; API and WebSocket requests without a valid token return **401 Unauthorized**.
+
+**After login**
+
+- The browser opens a **WebSocket** to the device for live data (messages, contacts, GPS, debug tiles).
+- If the connection drops, the client retries with backoff (about 1.5 s up to ~12 s). If the session is no longer valid, you are returned to the login screen.
+- Logging out or clearing site data removes the saved token; you must log in again.
+- **Keyboard shortcuts** use **Alt** + a letter (e.g. **Alt+S** opens map search on the Map tab). These are browser shortcuts in the WebUI, not the T-Deck Map pan keys (`W`/`A`/`S`/`D`). Full list: [§5.3.2](#532-webui-keyboard-shortcuts).
+
+> **Security:** The WebUI has no separate account password — knowledge of the BLE PIN (and network access to the device IP) is enough to sign in. Do not expose the WebUI to the public internet without a VPN or tunnel; see [§5.4](#54-remote-usage).
 
 ---
 
@@ -1122,14 +1182,72 @@ The WebUI provides full access to device state and configuration:
 | Section | Features |
 |---------|---------|
 | **Contacts** | View all contacts with type, signal quality, GPS coordinates, battery level, and telemetry. Send pings, view public keys, and open direct message threads. |
-| **Channels** | View all joined channels and their transcripts. Send channel messages, scroll history, and view per-message metadata (path, RSSI, SNR). |
-| **DMs** | View and send direct messages. Delivery status is tracked and displayed in real time. |
-| **Map** | View all GPS-enabled contacts on an interactive map. Tile images are served from the device (SD card or network) through the WebUI. |
+| **Channels** | View all joined channels and their transcripts. Send channel messages, scroll history, and view per-message metadata (path, RSSI, SNR). Add channels with name + PSK; keys may be **base64**, **hex** (32 or 64 characters), or `psk:`-prefixed — the device normalises them before save. |
+| **DMs** | View and send direct messages. Delivery status is tracked and displayed in real time. Opening a thread marks its messages read (same idea as the on-device **Read** button). |
+| **Map** | Interactive map; **Alt+S** opens search ([§5.3.2](#532-webui-keyboard-shortcuts)). Layer switch, path overlay, **Clear Path** — [§5.3.1](#531-webui-map-tab). Tiles from device (SD / network). |
 | **Management** | Same 20 logical pages as the device (**Global** through **CLI**, plus **Debug** instead of **Backup**). Settings use per-row **Save** where shown. **Light** page: keyboard light, display blink, blink brightness. **Map** page includes **Alt Info Bar** and default zoom (device toggles altitude with **`T`** on the Map tab). |
 
 The WebUI supports large contact lists through paginated delivery — contacts are loaded in batches to avoid overloading the connection. All updates from the mesh (new messages, new contacts, GPS movements, signal changes) are pushed to the browser automatically without requiring a page refresh.
 
 **Debug page (Mgmt index 19 in the browser):** Live diagnostics pushed over WebSocket — CPU/heap/PSRAM, UI state (display, soft-off, lock, tab), timers, battery, WebSocket client counts, message-store sizes, SD queue, and mesh/radio JSON stats. Tap a card to expand detail. Use **Copy Debug Snapshot** (Help) when reporting issues. There is no WebUI backup UI; use the device **Backup** page when SD backup is supported.
+
+---
+
+### 5.3.1 WebUI Map Tab
+
+The browser **Map** tab uses Leaflet with tiles loaded from the device (same sources as the on-device map: local cache and/or network fetch via the radio).
+
+| Control | Action |
+|---------|--------|
+| **+** (top-right) | Open **map search** panel — filter by name, hash, or type; tap a result to centre the map and open that marker's popup. Same as **Alt+S** when the Map tab is active ([§5.3.2](#532-webui-keyboard-shortcuts)). |
+| Layer buttons (Dark / Light / Topo) | Switch basemap style (stored in the browser for the session). Same as **Alt+D** / **Alt+L** / **Alt+T**. |
+| **Clear Path** (bottom-left) | Visible only while a message path overlay is active — removes hop lines and shows **all** contacts again (zoom/pan unchanged) |
+| Marker popup | Coordinates, distance, **Open Contact Detail**; repeaters can be added to a manual path when **Build Path on Map** is active from contact detail |
+
+#### Message path overlay
+
+1. In **Channels** or **DMs**, open a message that has path metadata.
+2. In message detail, tap **Show Path On Map**.
+3. The Map tab opens with numbered hop markers, route polylines, and **only contacts on that path** visible (same filtering idea as the device GUI overlay in [§4.6](#route-overlay-message-path)).
+4. To exit overlay mode and restore the full contact map, tap **Clear Path** (bottom-left) or press **Alt+C** while the Map tab is focused.
+
+> **Note:** **Clear Path** clears the **view overlay** only. It does not change stored routing paths on contacts or messages. **Build Path on Map** (contact detail) is a separate flow for editing a contact's outbound path; cancel that with **Alt+P** or the path-picker **Cancel** button.
+
+Live marker updates while you stay on the Map tab (WebSocket pushes) refresh positions without reloading the page; path overlay geometry is updated incrementally when overlay mode is active.
+
+Map **Alt+** shortcuts are listed in [§5.3.2](#532-webui-keyboard-shortcuts). In the WebUI help overlay (Map tab → **?** or **Alt+H**), the same shortcuts appear under **Map Shortcuts**.
+
+---
+
+### 5.3.2 WebUI Keyboard Shortcuts
+
+The WebUI is used in a **desktop or mobile browser**. Shortcuts are **Alt** + letter (hold **Alt**, tap the letter). They are **not** the on-device T-Deck Map keys (`W` / `A` / `S` / `D` pan the hardware map; **Alt+S** in the browser opens **search** on the WebUI map).
+
+> **Tip:** On macOS, **Option** is the same modifier as **Alt** for these shortcuts.
+
+#### Map tab shortcuts
+
+Works when the WebUI **Map** tab is selected (focus is in the page). **Alt+M** switches to Map from any other tab.
+
+| Shortcut | Action |
+|----------|--------|
+| **Alt+S** | **Map search** — open the top-right search panel, focus the search field, and show matching contacts (name, pubkey, type, hash). **Enter** selects the first result; **Escape** closes search. |
+| **Alt+M** | Switch to the Map tab |
+| **Alt+F** | Centre map on this device (self GPS) |
+| **Alt+D** | Basemap: **Dark** |
+| **Alt+L** | Basemap: **Light** |
+| **Alt+T** | Basemap: **Topo** |
+| **Alt+C** | **Clear Path** — exit message path overlay; show all contacts again |
+| **Alt+P** | Cancel **Build Path on Map** picker (if active) |
+| **Alt+H** | Open **Map Shortcuts** help (marker legend + shortcut list) |
+
+**Map search workflow (Alt+S or + button):**
+
+1. Open the Map tab (or press **Alt+M**).
+2. Press **Alt+S** (or tap **+** at the top-right of the map).
+3. Type in the search field — results update as you type (up to 24 matches).
+4. Click a result (or press **Enter** with the field focused) to pan/zoom to that node and open its popup.
+5. Press **Escape** or tap **×** on **+** to close the search panel.
 
 ---
 
@@ -1168,7 +1286,14 @@ MeshCore supports two types of text messaging: **direct messages** (one-to-one, 
 
 #### Quick Send
 
-A predefined short phrase (configured in **Mgmt → Messages → Custom QuickSend**) can be dispatched to the currently active conversation with a single long-press of the centre area of the status bar. This is useful for rapid status updates such as "OK" or "Heading back" without opening the full text editor.
+A predefined short phrase (configured in **Mgmt → Messages → Custom QuickSend**) can be dispatched to the currently active conversation with a single long-press of the centre area of the status bar, or by tapping **Custom** / **Qck** in the transcript header while a channel or DM thread is open. This is useful for rapid status updates such as "OK" or "Heading back" without opening the full text editor.
+
+#### Unread state and marking read
+
+- Unread badges appear on the Msgs tab, channel rows, and DM rows when messages have not been marked read on the device.
+- Open a thread and scroll to the bottom to mark visible traffic read automatically, or tap **Read** in the transcript header to mark the whole thread at once.
+- Tap **Newest** to jump to the latest message without scrolling manually.
+- While a phone or browser companion session is **connected** over Wi‑Fi/BLE, newly arriving messages are ingested as read on the device; use **Read** after disconnect if you cleared unread state only on the companion app.
 
 ---
 
@@ -1179,9 +1304,11 @@ A predefined short phrase (configured in **Mgmt → Messages → Custom QuickSen
 Channels can be joined in two ways:
 
 1. **By name:** open the Msgs tab, tap **+**, and enter a channel name. A channel with no PSK is effectively a public channel — anyone using the same name on the same radio frequency can participate.
-2. **By name + PSK:** tap **+**, enter the name, and enter the base64-encoded pre-shared key. Only devices with the matching key can decrypt messages.
+2. **By name + PSK:** tap **+**, enter the name, and enter the pre-shared key (base64 is usual; the WebUI also accepts hex or a `psk:` prefix). Only devices with the matching key can decrypt messages.
 3. **By hashtag link:** tapping a `#channelname` reference in any received message immediately prompts you to join that channel.
-4. **By QR code scan:** another device can share a channel QR code from Mgmt → Channels → Share; scanning it populates both the name and PSK automatically.
+4. **Mgmt → Channels:** use **Add channel** or **Join channel** — same channel list as the Msgs tab; changes are saved immediately.
+
+Joined channels are written to the same store as contacts. With **Primary Disk → SD Card**, channel data is saved on the SD card (not only internal flash), so new channels survive reboot when the card is present.
 
 #### The Public Channel
 
@@ -1242,11 +1369,13 @@ GPS coordinates are saved to persistent storage every 5 minutes while a fix is a
 
 #### Offline Mapping
 
-For offline map tiles, prepare an SD card with tiles in the standard slippy-tile format: files named `{z}/{x}/{y}.png` within a root directory of your choice. Place the SD card in the device and set **Mgmt → Map → Tiles Folder** to the directory containing the tile data.
+For offline map tiles, use the slippy-tile format (`{z}/{x}/{y}.png`) under **Mgmt → Map → Tiles Folder**, on **internal flash** or **microSD** depending on **Mgmt → Global → Primary Disk**. You can copy tiles from a PC (MOBAC, MAPC2MAPC, etc., zoom 8–16) or let the device download them when **Network Tiles** and **Local Tiles** are enabled and WiFi is connected (see [§8.2](#82-map-tiles-setup)).
 
-A useful tool for downloading tiles for offline use is MOBAC (Mobile Atlas Creator) or any equivalent slippy-tile downloader. Download the area of interest at zoom levels 8 through 16 for a practical balance of coverage, detail, and file size.
+The device also keeps 32 map tiles in RAM to reduce storage reads while panning.
 
-The device caches 32 map tiles in RAM to reduce SD card read frequency during panning.
+#### Message path on the map
+
+On the device, tap **Path:** in message detail to show the hop route on the Map tab ([§4.6](#route-overlay-message-path)). In the WebUI, use **Show Path On Map** and **Clear Path** / **Alt+C** ([§5.3.1](#531-webui-map-tab)).
 
 ---
 
@@ -1451,7 +1580,7 @@ Settings use two layers:
 1. **Binary prefs blob** — the authoritative `NodePrefs` store (radio, telemetry, GPS, message options, scopes, etc.) plus manual position, written by `savePrefs()` to internal flash or SD depending on **Primary Disk**.
 2. **`/MCTerm/prefs.txt`** — a portable INI-style sidecar (`key=value`, one per line) on the SD card when SD is available.
 
-On boot, the firmware compares **`sync_version`** in NVS and in `prefs.txt` and reconciles UI-oriented fields from the newer copy. The binary blob path follows **Primary Disk** (below).
+On boot, the firmware compares **`sync_version`** in internal storage and in `prefs.txt` and reconciles UI-oriented fields from the newer copy. The binary blob path follows **Primary Disk** (below).
 
 #### What is in `prefs.txt`
 
@@ -1474,7 +1603,7 @@ Whenever settings change in firmware (Mgmt edits, WebUI **Save**, GPS interval u
 
 | Primary | Behaviour |
 |---------|-----------|
-| Internal | NVS is source of truth; SD file is updated from NVS when synced |
+| Internal | Internal storage is source of truth; SD file is updated from internal when synced |
 | SD Card | SD prefs file is source of truth when the card is present; switching may copy the blob between stores (watch boot log / progress UI) |
 
 #### What Primary Disk switch copies
@@ -1484,11 +1613,13 @@ Before the switch finishes, firmware flushes every pending save, then copies the
 | Layer | Included |
 |-------|----------|
 | **Node / radio** | Full `NodePrefs` binary blob (`new_prefs`), including GPS interval, manual position, quick-send/reply text, map tiles flag, tracking, scopes, and message options |
-| **UI settings** | All Mgmt/WebUI options in NVS (timeouts, autolock, map, sound, NTP, WebUI, zoom/brightness, identity key path, etc.) |
-| **Region scopes** | Region definitions and per-channel scope assignments (NVS + `prefs.txt`) |
+| **UI settings** | All Mgmt/WebUI options in internal storage (timeouts, autolock, map, sound, NTP, WebUI, zoom/brightness, identity key path, etc.) |
+| **Region scopes** | Region definitions and per-channel scope assignments (internal + `prefs.txt`) |
 | **Mesh data** | Contacts, channels, main identity, advert path blobs, WiFi profiles |
-| **NVS namespace** | Entire `meshcore` NVS export (transport, GPS pin/baud overrides, boot transport, OTA flags, and other dynamic keys) |
+| **Internal namespace** | Entire `meshcore` internal export (transport, GPS pin/baud overrides, boot transport, OTA flags, and other dynamic keys) |
 | **Sidecars** | `/MCTerm/prefs.txt` (full key set above), advert-path sidecar, clipboard (per primary mode) |
+
+When **SD Card** is primary, day-to-day saves for **contacts** and **channels** go to the SD mirror paths (for example `channels2.bin` under `/MCTerm/primary_state_v2/`). Adding or joining a channel from the Msgs tab, **Mgmt → Channels**, or the WebUI persists there; you do not need a separate “apply” step beyond confirming the add/join dialog.
 
 Progress is shown on device (**Storage switch**). Wait until it completes before removing the SD card.
 
@@ -1500,32 +1631,58 @@ SD **Backup** (Mgmt page 19) snapshots SPIFFS-style data to named slots on the c
 
 ### 8.2 Map Tiles Setup
 
-To use offline maps you need a microSD card with slippy-tile images prepared in advance.
+Map imagery uses the standard slippy-tile layout: each file is `{z}/{x}/{y}.png` (e.g. `12/2048/1365.png`). The root directory is set in **Mgmt → Map → Tiles Folder** (default is often `/tiles`).
 
-**Tile format:**
-- Each tile file: `{z}/{x}/{y}.png` (e.g. `12/2048/1365.png`)
-- The base directory is configurable; the default is `/tiles` on the SD card root
+You can load tiles in two ways: copy them onto the device in advance, or let the firmware download them over WiFi when **Network Tiles** is enabled.
 
-**Preparing tiles:**
+#### Where tiles are stored (Primary Disk)
 
-1. Install a tile-download tool such as [MOBAC (Mobile Atlas Creator)](http://mobac.sourceforge.net), [MAPC2MAPC](https://www.the-thorns.org.uk/mapping/), or use the `wget` tile-download technique
-2. Select the OpenStreetMap or your preferred tile source
-3. Choose your geographic area of interest
-4. Export tiles at zoom levels 8 through 16 (adjust based on how much SD space is available; zoom 16 tiles are very numerous)
-5. Copy the tiles to the SD card in the `{z}/{x}/{y}.png` hierarchy
+The **local tile cache** — both pre-copied tiles and tiles saved after a network download — is written to:
 
-**Populating the tile directory:**
+| **Mgmt → Global → Primary Disk** | Tile cache backend |
+|----------------------------------|-------------------|
+| **Internal** (default on many boards) | Device **internal flash** (SPIFFS), under the path from **Tiles Folder** |
+| **SD Card** | **microSD card**, under **Tiles Folder** on that card |
 
-1. Insert the SD card into the device
-2. Navigate to **Mgmt → Map → Tiles Folder → Open**
-3. Use the folder browser to navigate to the directory containing the tile zoom folders
-4. Tap **Use**
+Switching **Primary Disk** changes where new network downloads are saved and where **Local Tiles** reads from. Use **Mgmt → Map → Tiles Folder → Open** to pick the subdirectory (e.g. `/tiles`) on whichever backend is active.
 
-The map will now render from the SD card. The 32-tile LRU RAM cache means that during normal panning, most tiles are served from memory rather than reading the SD card on every frame.
+On boards that use a remote SD (e.g. some SenseCAP setups), **SD Card** primary may store tiles on the companion SD module; behaviour matches **Primary Disk = SD Card** in the UI.
 
-**Network tile download:**
+#### Preparing tiles manually (offline copy)
 
-If the device has WiFi connectivity and internet access, enable **Mgmt → Map → Network Tiles**. Tiles missing from the SD card are downloaded on demand from OpenStreetMap and displayed immediately. Downloaded tiles are not cached to the SD card — they are rendered from RAM only.
+1. Use a tile tool such as [MOBAC (Mobile Atlas Creator)](http://mobac.sourceforge.net), [MAPC2MAPC](https://www.the-thorns.org.uk/mapping/), or a `wget`-style slippy downloader
+2. Select OpenStreetMap or another compatible source and your area of interest
+3. Export zoom levels **8–16** (or fewer on small cards; zoom 16 grows quickly)
+4. Copy the `{z}/{x}/{y}.png` tree onto the chosen storage:
+   - **Internal primary:** copy into the SPIFFS path that matches **Tiles Folder** (via USB mass storage, backup restore, or another supported transfer path for your board)
+   - **SD Card primary:** copy onto the microSD, then set **Tiles Folder** to that directory
+
+**On-device folder selection:**
+
+1. Set **Primary Disk** if you want internal flash vs SD card as the tile store
+2. **Mgmt → Map → Tiles Folder → Open** — browse the active backend and tap **Use** on the folder that contains the zoom-level directories
+3. Enable **Mgmt → Map → Local Tiles**
+
+The map reads from that cache. A **32-tile LRU RAM cache** avoids re-reading storage on every pan frame.
+
+#### Network tile download (WiFi)
+
+When the device is on **WiFi** with internet access:
+
+1. Enable **Mgmt → Map → Network Tiles** (and **WebUI → Map → Network Tiles** if you use the browser UI)
+2. Enable **Mgmt → Map → Local Tiles** — **required** if downloads should be **saved** for later offline use. With Local Tiles off and Network Tiles on, tiles are shown from the network but **not** written to storage (RAM-only for that session).
+3. Pan the map to areas that are not yet cached; missing tiles are fetched from OpenStreetMap, displayed immediately, and written under **Tiles Folder** on **internal flash** or **SD card**, according to **Primary Disk**
+
+Firmware checks the local cache first, then the network. After a successful download, the PNG is stored at `{Tiles Folder}/{z}/{x}/{y}.png` on the selected backend so later sessions (or **Local Tiles** only, without WiFi) can reuse it.
+
+**Typical combinations:**
+
+| Local Tiles | Network Tiles | WiFi | Result |
+|-------------|---------------|------|--------|
+| On | On | Connected | Cache first, then download and **save** missing tiles |
+| On | Off | — | Offline cache only |
+| Off | On | Connected | Online view only; **no** persistence to storage |
+| Off | Off | — | No map imagery (grid/positions may still show) |
 
 > **Attribution:** When using OpenStreetMap tiles, display of attribution ("© OpenStreetMap contributors") is required by the OpenStreetMap licence. The device itself does not display attribution text on the map view; if you publish screenshots or use the map data in a public context, ensure compliance with the OSM tile usage policy.
 
@@ -1584,7 +1741,7 @@ If you delete the active profile, firmware selects another saved profile or clea
 
 #### Legacy STA-only profiles
 
-Older firmware stored only Station SSID and password per profile. On first boot with newer firmware, those files are upgraded automatically (**MWP1 → MWP2**): Station fields are kept; mode is **Station** if an SSID was set, otherwise **Access Point**. One-time global AP settings from older NVS keys, if present, are merged into the active profile and removed from NVS.
+Older firmware stored only Station SSID and password per profile. On first boot with newer firmware, those files are upgraded automatically (**MWP1 → MWP2**): Station fields are kept; mode is **Station** if an SSID was set, otherwise **Access Point**. One-time global AP settings from older internal keys, if present, are merged into the active profile and removed from internal storage.
 
 #### Profile persistence
 
@@ -1664,7 +1821,7 @@ The contact is immediately added to your list. Sending a message to this contact
 |---------|------------------|--------------------|
 | Screen stays dark on boot | Inadequate USB power (especially CrowPanel 7") | Use a USB power supply rated for at least 10 W; try a powered USB hub |
 | No contacts appearing | No nearby nodes or wrong radio settings | Verify frequency, bandwidth, SF, CR in Mgmt → Radio; check that at least one other node is powered and on the same settings |
-| Map tiles not displaying | No SD card, wrong tiles directory, or unsupported file format | Check that the SD card is inserted; verify **Mgmt → Map → Tiles Folder** points to the directory containing tile zoom folders |
+| Map tiles not displaying | Cache empty, wrong folder, Local Tiles off, or bad files | Check **Primary Disk** (SD inserted if SD primary); **Tiles Folder** must contain zoom folders; enable **Local Tiles** for cache reads; for network fill, also enable **Network Tiles** + WiFi |
 | Map shows "No GPS fix" | GPS module searching; no satellite signal | Move to an open area with clear sky view; allow 3–5 minutes for cold start; verify GPS is enabled in Mgmt → GPS |
 | Map tiles load from network but are slow | WiFi connected via coprocessor with limited RPC bandwidth | Normal behaviour on CrowPanel 7"; tiles load in the background — panning speed improves as the RAM cache fills |
 | Touch not responding | Autolock is active | Long-press anywhere on the screen for 2 seconds to unlock |
@@ -1680,6 +1837,10 @@ The contact is immediately added to your list. Sending a message to this contact
 | BLE pairing fails | Wrong PIN entered on the connecting device | The PIN is the 6-digit value shown in Mgmt → BLE → BLE PIN; delete the existing pairing on the phone and pair again with the correct PIN |
 | SD card not detected | Card not fully seated or incompatible format | Reseat the card; ensure it is formatted as FAT32; cards larger than 32 GB may need to be reformatted |
 | Duplicate contacts appearing | Two nearby nodes generating identical public key prefix bytes | Use **Manual Add** to clarify identities; this is rare but can occur with large meshes |
+| Joined channel missing after reboot (SD primary) | Channel list saved to internal flash while firmware loaded channels from SD | Fixed in v0.9.12.2+ — update firmware; re-add the channel once if needed, then reboot to verify |
+| Backup page title not visible | Header **New** / **Refresh** overlapped centred title on some screen widths | Fixed in v0.9.12.2+ — title is drawn in the free space to the right of **Refresh** |
+| Contact detail blank after contact removed | Detail stayed open with no **Back** control | Fixed in v0.9.12.2+ — **Contact missing** + **Back**; detail auto-closes when returning to the list |
+| Unread badges after reading on phone only | Read state is not synced from the companion app after disconnect | Tap **Read** in the thread header, or open the thread on device; new traffic while companion is connected is marked read automatically |
 
 ---
 
