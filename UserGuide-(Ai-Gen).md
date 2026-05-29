@@ -1,5 +1,4 @@
 # MeshCore User Guide
-(Ai Gen. Version)
 
 ---
 
@@ -131,7 +130,7 @@ The easiest way to install MeshCore is via the official web flasher.
 1. Open [https://flasher.meshcore.io](https://flasher.meshcore.io) in Chrome or Edge.
 2. Select your device from the list.
 3. Choose the firmware type:
-   - **Companion Radio** — full GUI with mesh radio capability (recommended for most users)
+   - **Companion Radio** — full GUI with mesh radio capability (recommended for most users **AND for MCTerm**)
    - **Repeater** — relay-only node with remote management, no GUI
    - **Room Server** — shared group chat server node
 4. For a **first-time installation**, click **Erase All Flash** before flashing. This removes any previous firmware and settings.
@@ -149,6 +148,47 @@ Some T-Deck variants require manual entry into Device Firmware Update (DFU) mode
 1. Hold down the trackball button while connecting the USB cable.
 2. The device should appear as a serial port to the web flasher.
 3. Release the trackball and proceed with flashing normally.
+
+#### SenseCap Indicator — RP2040 coprocessor (UF2)
+
+The [Seeed SenseCap Indicator](#seeed-studio-sensecap-indicator) has **two** MCUs:
+
+| MCU | Role | How to flash |
+|-----|------|----------------|
+| **ESP32-S3** | Companion UI, LoRa, WiFi/BLE | [Web flasher](https://flasher.meshcore.io) (steps above) |
+| **RP2040** | microSD, sensors, buzzer, battery sense | **UF2 file** from GitHub **Releases** (not the web flasher) |
+
+The web flasher updates **only** the ESP32. On **every** release check if there is a NEW RP2040 image available , install the matching **RP2040** image from the same release, OR the latest one. The build artifact is named like `rp2040_indicator_<version>.uf2`. An older RP2040 image with a newer ESP32 build can break SD-primary storage, map tiles, sensors, and the buzzer.
+
+**Flash the RP2040 (drag-and-drop UF2):**
+
+1. Download `rp2040_indicator_<version>.uf2` from the project **Releases** page (same/latest version as your companion firmware).
+2. Disconnect USB if the device is plugged in.
+3. Locate the **RP2040 BOOT** button on the board (small internal button; Seeed documents using a paperclip or needle through the enclosure access).
+4. **Press and hold** BOOT, connect the Indicator to your computer with USB-C, then **release** BOOT once the cable is connected.
+5. The computer mounts a removable drive (**RPI-RP2** on Windows/Linux; often **RP2040** on macOS).
+6. **Copy** the `.uf2` file to the root of that drive (not into a subfolder). The drive ejects automatically when flashing finishes and the RP2040 reboots.
+7. Disconnect USB or power-cycle, then start the device normally so the ESP32 companion firmware runs.
+
+**USB serial ports (two interfaces):**
+
+When both MCUs are running, two COM/serial devices may appear. Use the right one for each task:
+
+| Typical name | MCU | Use for |
+|--------------|-----|---------|
+| **USB-SERIAL CH340** (Windows) | ESP32-S3 | Web flasher, ESP32 serial log |
+| **USB Serial Device** (Windows) | RP2040 | Optional RP2040 serial monitor |
+| **usbmodem** (macOS) | Often RP2040 when both are listed | UF2 drag-and-drop does not need a serial port |
+
+If the web flasher cannot find the device, connect only for ESP32 flashing (no BOOT held) and select the **CH340** port. For RP2040 updates, always use the UF2 steps above.
+
+**After flashing:**
+
+- Confirm **Mgmt → Global → Admin → FW-MC** matches your release.
+- Check SD-primary storage, map tiles, sensor readings, and buzzer behavior.
+- **Mgmt → Global → Admin → Reboot RP2040 (HW)** (double-tap to confirm) soft-resets the coprocessor without reflashing.
+
+See also [Seeed’s Indicator flashing guide](https://wiki.seeedstudio.com/SenseCAP_Indicator_How_To_Flash_The_Default_Firmware/#for-rp2040) for hardware photos.
 
 ---
 
@@ -871,7 +911,7 @@ Displays sensor readings reported by the local node (readings are only available
 |---------|-------------|
 | Auto Add Contacts | When enabled, overheard adverts can add contacts (**Note:** adds from adverts) |
 | Manual add contact | Tap **Add** to enter a public key and name without hearing an advert |
-| Auto Add Types | Tap **Set** (when auto-add is off) to toggle **USR**, **RPT**, **SRV**, **SNS**, and **OW (Overwrite oldest)** |
+| Auto Add Types | Tap **Set** (when auto-add is on) to toggle **USR**, **RPT**, **SRV**, **SNS**, and **OW (Overwrite oldest)** |
 | AutoAdd Max Hops | **Edit** — limit path length for auto-add (`No Limit`, `Direct (0)`, or N hops) |
 | ACT/MAX Contacts | Current contact count vs device maximum |
 | Purge Contacts | Remove all contacts (confirmation required) |
@@ -900,8 +940,31 @@ Manual add is useful for pre-loading a known public key before nodes are in rang
 | Device Time | Manual time entry in ISO date-time format; tap **SET** to apply |
 | GPS Time | Synchronise the device clock from a currently active GPS fix |
 | NTP Enabled | Enable automatic time synchronisation over WiFi |
-| NTP Timezone | POSIX timezone string defining your local timezone and daylight-saving rules (e.g. `CET-1CEST,M3.5.0,M10.5.0/3` for Central Europe) |
+| NTP Timezone | Short form (`CET`, `UTC+2`, `UTC-5`, `GMT`, `BST`) or full **POSIX TZ** string. MeshCoreTerm converts short forms automatically. |
 | NTP Server | NTP server hostname; default is `pool.ntp.org` |
+
+**NTP Timezone examples:**
+
+| What you type | Meaning |
+|---------------|---------|
+| `UTC` or `GMT` | UTC, no DST |
+| `UTC+2` | Fixed UTC+2 (no DST) |
+| `UTC-5` | Fixed UTC−5 (no DST) |
+| `CET` | Central Europe with DST (CET/CEST) |
+| `BST` or `UK` | UK with DST (GMT/BST) |
+| `EST` | US Eastern with DST |
+
+**Advanced (POSIX — optional):**
+
+| Region | POSIX string |
+|--------|----------------|
+| UK (GMT + BST) | `GMT0BST,M3.5.0/1,M10.5.0/2` |
+| Central Europe (CET + CEST) | `CET-1CEST,M3.5.0,M10.5.0/3` |
+| US Eastern | `EST5EDT,M3.2.0,M11.1.0` |
+
+**Do not use IANA names** like `Europe/London` or `Europe/Vienna` — they are not supported on ESP32.
+
+The device stores **UTC** internally. Status bar, message timestamps, and **Device Time** display apply your TZ string as **local time**. **Device Time → Set** expects **local** date/time (`YYYY-MM-DD HH:MM:SS`), not UTC.
 
 NTP synchronisation occurs automatically at boot when WiFi is connected, and is repeated approximately every hour. A **Force Sync** action is also available for immediate manual synchronisation.
 
@@ -1420,7 +1483,9 @@ Accurate time is used for message timestamps and routing cache management. Three
 2. **GPS sync** (Mgmt → Date/Time → GPS Time) — read the current time from a GPS fix. Requires a valid GPS lock.
 3. **NTP** (Mgmt → Date/Time → NTP Enabled) — automatically synchronise over WiFi to an internet NTP server. NTP syncs at boot and every hour thereafter. The firmware validates received timestamps and rejects values outside a plausible range to prevent rogue time sources from disrupting the device clock.
 
-The NTP server hostname and timezone string are configurable. Set the correct POSIX timezone string to ensure displayed timestamps are shown in local time.
+The NTP server hostname and timezone string are configurable. Use short forms like `CET` or `UTC+2`, or a full POSIX string (see Page 17 — Date/Time table) so displayed timestamps match local civil time including DST.
+
+**Quick check:** after saving the timezone, the status-bar clock should match local UK/EU/US time **before** NTP sync (TZ alone shifts display). With **NTP Enabled** and **WiFi** connected, wait until **NTP Status** shows **Synced**.
 
 ---
 
@@ -1448,6 +1513,8 @@ Firmware updates can be performed:
 
 1. **Via the web flasher** — connect the device via USB and use [https://flasher.meshcore.io](https://flasher.meshcore.io) as described in [Section 2.2](#22-flashing-firmware). Settings are preserved unless a full erase is performed.
 2. **Over-the-air (OTA)** — when the build includes auto-update and WiFi is connected (with password set where required), use **OTA Update** on **Mgmt → Global**. Some boards also offer **Update ESP32-C6** for coprocessor firmware. OTA downloads firmware over WiFi; a reboot follows.
+
+**SenseCap Indicator:** OTA updates the ESP32 companion only. After any companion update, flash the matching **RP2040** `.uf2` from Releases as described in [SenseCap Indicator — RP2040 coprocessor](#sensecap-indicator--rp2040-coprocessor-uf2).
 
 After any firmware update, verify that your radio settings (frequency, bandwidth, etc.) are still correct before transmitting.
 
@@ -1523,8 +1590,8 @@ Devices with onboard audio hardware (buzzer or speaker) can play notification so
 - Touchscreen only; no physical keyboard or trackball
 - Hardware button on the top edge toggles the display on/off
 - No built-in GPS; GPS features unavailable
-- Dual-MCU architecture (ESP32-S3 + RP2040); the RP2040 handles some peripheral management
-- No external SD slot in the standard form factor; offline map tiles require network access
+- Dual-MCU architecture (ESP32-S3 + RP2040): ESP32 runs the companion; RP2040 owns the onboard microSD, sensors, buzzer, and battery measurement — flash **both** on every release ([§2.2 RP2040 UF2](#sensecap-indicator--rp2040-coprocessor-uf2))
+- Map tiles and primary data can use the RP2040-attached SD when **Mgmt → Global → Primary Disk** is set to **SD Card**; network download remains available when SD is empty
 
 #### Elecrow CrowPanel 3.5"
 
@@ -1829,6 +1896,7 @@ The contact is immediately added to your list. Sending a message to this contact
 | Messages show ✗ (undelivered) | Destination out of range, stale path, or no repeater coverage | Tap the contact → PATH → Reset; enable Auto Retry; verify the destination node is online with a Ping |
 | Repeater login fails | Wrong admin password or insufficient ACL role | Verify the password; if forgotten, reset the repeater via USB |
 | NTP not syncing | No WiFi connectivity or NTP server unreachable | Check WiFi status; verify the NTP server in Mgmt → Date/Time; for offline networks use GPS or manual time entry |
+| Clock wrong by ~1 h (e.g. UK BST) | Wrong timezone or missing DST rules | Use `BST` or `UK` for UK (with DST), `CET` for Central Europe, or `UTC+2` for fixed offset; not IANA names like `Europe/London`; save TZ then confirm status bar; enable NTP + WiFi for sync |
 | System clock shows wrong year | Bad GPS time or rogue NTP source | The firmware validates time against a 2020–2050 plausibility range; if GPS is providing a wildly wrong date, try disabling GPS time sync and using NTP only |
 | Stats graphs appear empty | No radio packets yet received | Wait for radio events; graphs populate on each received and transmitted packet |
 | Device reboots during WiFi/BLE switch | Insufficient FreeRTOS scheduler time during radio transition | This is mitigated in recent firmware; if recurring, try switching transports with the device stationary and fewer background operations active |
