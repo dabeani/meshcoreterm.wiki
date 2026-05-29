@@ -1,4 +1,4 @@
-# MeshCore User Guide
+# MeshCore User Guide (Ai Gen)
 
 ---
 
@@ -505,8 +505,13 @@ The header row (channel and DM threads) provides:
 | **Back** | Return to the channel or user list |
 | **Read** | Mark every message in this thread as read (clears unread badges) |
 | **Newest** | Jump scroll to the latest message at the bottom |
-| **Custom** (or **Qck** on narrow screens) | Send the configured quick-send phrase without opening the editor |
+| **Custom** (or **Qck** on narrow screens) | Send **Custom QuickSend** text immediately (no editor) |
 | **Send** | Open the message composer |
+
+**Per-message quick replies (Q1 / Q2):**
+
+- **WebUI:** each message row has **Q1** and **Q2** buttons (channel and DM). They fill the composer with **Custom QuickR1** / **Custom QuickR2** from **Mgmt → Messages**, expanded with route data from that message (see [Quick Send and quick replies](#quick-send-and-quick-replies) below).
+- **Device (channels):** tap a message → **Reply** in the detail header → the composer shows **QuickR1** and **QuickR2** below the text field (same templates as Q1/Q2). DM threads on the device use **Custom** / **Qck** for QuickSend only; use the WebUI for per-message Q1/Q2 in DMs.
 
 - Messages are displayed in IRC-style with sender names coloured consistently by node identity
 - `#hashtag` references in messages are highlighted; tap one to get a prompt to join that channel
@@ -616,15 +621,15 @@ The overview has **three pages** (dots under the header). Swipe horizontally on 
 
 | # | Page Name | Contents |
 |---|-----------|----------|
-| 0 | **Global** | Name, **Device ID**, public key, SD key save/load, set private key, Admin (uptime, FW-MC/FW-MOD, heap, reboot/OTA) |
+| 0 | **Global** | Identity, Admin, storage, reboot/OTA, C6/RP2040 coprocessor actions (board-specific) |
 | 1 | **WiFi** | Mode (AP/STA), credentials per mode, IP mode (STA), saved profiles, WebUI, transport switch |
 | 2 | **BLE** | Bluetooth PIN, BLE address, transport switch |
 | 3 | **UI** | Brightness slider, **Disp. Timeout**, UI Zoom |
 | 4 | **Light** | **Keyboard Light** (T-Deck+), keyboard/display blink, **Blink Bright** slider, **Color Scheme** |
-| 5 | **Lock** | Autolock enable and timer |
+| 5 | **Lock** | Autolock, lock background (PNG), lock text colour, timer |
 | 6 | **Map** | **Navigation Btn**, zoom buttons, **Def. Follow Me**, **Tiles Folder**, local/network tiles |
 | 7 | **Sound** | **All Sounds**, **When Connected**, volume, boot/DM/channel/ack sounds |
-| 8 | **GPS** | **GPS function**, pins, AutoBaud, manual location, capture/clear |
+| 8 | **GPS** | **GPS function**, pins, AutoBaud, manual location, **Tracking** (F-Advert), capture/clear |
 | 9 | **Radio** | Frequency, bandwidth, spreading factor, coding rate, TX power |
 | 10 | **Advert** | Auto advert intervals, advert location, **Path Hash Mode**, manual advert + **Rpts** scan |
 | 11 | **Messages** | Custom QuickSend/QuickR1/QuickR2, clear RAM messages, retry/ack options |
@@ -641,16 +646,44 @@ The overview has **three pages** (dots under the header). Swipe horizontally on 
 
 #### Page 0 — Global
 
-- **Name** — tap **Edit** to rename your device. The name is broadcast to the mesh in every advertisement.
-- **Device ID** — short uppercase hex prefix of your public key. Width matches **Path Hash Mode** on the Advert page (1 byte → 2 chars, 2 bytes → 4 chars, 3 bytes → 6 chars). This is the hash other nodes use to identify you on the map and in routed traffic. On the Global page, **long-press** the Device ID row to copy it to the clipboard.
-- **Public Key** — tap **View** for the full key (grouped hex, private key if export is enabled, SD key paths). From the QR view you can **Copy** the public key to the internal clipboard.
-- **Save key to SD** / **Load key from SD** — write or restore the node identity key file on the SD card (path shown on the row).
-- **Set private key** — paste a 128-character hex private key to replace the node identity (advanced; use with care).
-- **Admin** — read-only system information: uptime, **FW-MC** / **FW-MOD**, heap, PSRAM, flash, sketch size, CPU, chip, last reset reason.
-- **Actions → Storage** — summary of prefs/contacts/message stores.
-- **Primary Disk** (when SD is supported) — choose whether the authoritative **binary** prefs blob lives on **internal flash** or **SD card**. A human-readable copy is always kept at **`/MCTerm/prefs.txt`** on SD when a card is present (see §8.1). Switching primary store copies **all** managed settings (radio/node prefs, UI options, region scopes, contacts, channels, identity, advert blobs, WiFi profiles, and the full internal `meshcore` settings namespace); follow on-screen progress if shown.
-- **Reboot** — restarts the device (confirm with a second tap where prompted).
-- **OTA Update** — when compiled in and WiFi is connected with credentials set, downloads firmware over WiFi from **Global** (not available on all builds).
+**Identity**
+
+| Row / control | Action |
+|---------------|--------|
+| **Name** | Tap **Edit** to rename the node (advertised on the mesh). |
+| **Device ID** | Read-only short hex prefix of your public key (width follows **Mgmt → Advert → Path Hash Mode**: 2 / 4 / 6 characters). **Long-press** the row to copy `Device ID: …` to the clipboard. |
+| **Public Key** | Tap the row or **View** to open the **Identity** detail (scrollable): name, grouped public key, private key (if export is enabled), **SD key file** path, and **SD bundle** path (`/meshcore_identity.json`). **Long-press** a section in the detail view to copy that block (public key as raw hex, etc.). |
+| **Save key to SD** | Tap the path area to edit the SD key file path; tap **Save** to write identity to SD (also writes the bundle JSON). |
+| **Load key from SD** | Tap the path area to edit; tap **Load** to import identity from SD. |
+| **Set private key** | Tap **Set** to paste a **128-character hex** private key (replaces the node identity; advanced). |
+
+**Admin** (read-only, refreshes about every 500 ms while visible)
+
+| Field | Meaning |
+|-------|---------|
+| **Uptime** | Time since boot |
+| **FW-MC** / **FW-MOD** | Main companion firmware version and build modifier string |
+| **Heap** | Free internal RAM (and minimum seen) |
+| **PSRAM** | External RAM free/total (or `none`) |
+| **Flash** | Flash chip size |
+| **Sketch** | Firmware partition used/free |
+| **CPU** | CPU frequency |
+| **Chip** | ESP32 variant, revision, core count |
+| **Reset** | Last reset reason (e.g. PowerOn, SW, Panic, Brownout) |
+
+**Actions**
+
+| Row / button | Action |
+|--------------|--------|
+| **Storage** | Summary of primary data stores (internal vs SD usage). |
+| **FW upgrade** | Hint only on device: upload a `.bin` from the WebUI **Global** page in the browser (not from the touchscreen). |
+| **Primary Disk** | (SD-capable builds) Toggle **Internal** vs **SD Card** for the authoritative binary prefs blob. **`/MCTerm/prefs.txt`** on SD stays in sync when a card is present (§8.1). Switching copies all managed settings; wait for progress to finish before removing the card. |
+| **Reboot RP2040 (HW)** | (**SenseCap Indicator** only) Double-tap to reset the RP2040 coprocessor via the board reset line. |
+| **Reboot** | Restarts the ESP32 companion (confirm where prompted). |
+| **OTA Update** | (When built with auto-update and WiFi is up with STA password set) Validates the manifest, sets the update flag, and reboots into the WiFi updater. Greyed out if WiFi has no IP or password. |
+| **Update ESP32-C6** | (**Elecrow CrowPanel 7"** with hosted C6) Double-tap to flash the WiFi/BLE coprocessor from the embedded image on next boot. If C6 firmware is outdated, a red banner warns that **WiFi is blocked** until updated. |
+
+On **CrowPanel 7**, identity save/load/view/set actions are disabled while C6 firmware is outdated (update C6 first).
 
 Contact purge is on **Mgmt → Contacts**, not Global.
 
@@ -720,10 +753,17 @@ The WebUI **WiFi** page mirrors these fields (Mode, AP SSID/password, STA SSID/p
 
 #### Page 5 — Lock
 
+All lock options are under the **LOCK** section on this page (not on **Mgmt → UI**).
+
 | Setting | Options | Description |
 |---------|---------|-------------|
-| Autolock | On / Off | Enable automatic screen locking after a period of inactivity |
-| Autolock Timer | 5 s / 10 s / 30 s / 60 s / 300 s / 600 s / 1800 s / 3600 s | How long after the last touch or key event before the screen locks |
+| **Autolock** | Enabled / Disabled | After inactivity, the UI enters the lock overlay (mesh receive/store continues). Toggling on resets the idle timer briefly so it does not lock immediately. |
+| **Lock Background** | **None** / **Picture** | **None:** solid black lock screen. **Picture:** draw a PNG from **Picture PNG** behind the clock (scaled to the display). |
+| **Picture PNG** | Path (default `/MCTerm/lockscreen.png`) | Tap **Set** to edit the path (must be absolute, `.png` suffix). Tap **?** for limits: **PNG only, max 480×480, max 512 KiB**. File must exist on SD or internal storage. WebUI: upload via **Global** or lock settings (`/api/lockscreen/upload`). |
+| **Lock Text Color** | White, Blue, Green, Yellow, Orange, Red | Colour for the clock, **Locked** label, and unlock hints on the overlay. |
+| **Autolock Timer** | **5**–**3600** seconds | Tap **Set** and enter seconds (shown as `…s` on the row). Default **30** s if unset. |
+
+**Lock overlay behaviour** (see also [§4.10](#410-lock-screen--autolock)): shows local time (or `--:--:--` if unset), **Locked**, optional **Tracking** badge when **Mgmt → GPS → F-Advert Tracking** is on, and unlock instructions. With **Lock Background → Picture**, the PNG is drawn full-screen; on touch/key activity the clock and hints appear over it.
 
 ---
 
@@ -773,6 +813,15 @@ The WebUI **WiFi** page mirrors these fields (Mode, AP SSID/password, STA SSID/p
 | Manual Alt | Manually set altitude in meters (`-500` to `12000`) |
 | Capture GPS Fix | Copy the current live GPS fix into Manual Lat/Lon/Alt |
 | Clear Location | Reset manual location values to `0,0,0` |
+
+**Tracking** (movement-based flood adverts):
+
+| Setting | Description |
+|---------|-------------|
+| **F-Advert Tracking** | **Enabled** / **Disabled** — when enabled, the node sends an extra **flood advert** after you move farther than the distance threshold (requires a valid GPS fix) |
+| **Send tracking advert every** | Movement threshold in metres (`1`–`999`, default **15 m**). Tap **Edit** to change |
+
+When tracking is active, an orange **tracking** icon appears beside the WiFi/BLE badges in the status bar. Tracking is independent of **Advert Location** and **Auto Advert Flood** schedules; it only fires on movement. If GPS is off or has no fix, tracking pauses until a fix returns.
 
 GPS coordinates are automatically saved to storage approximately every 5 minutes when a valid fix is maintained. After a reboot, the map opens at the last saved GPS position even before a new fix is acquired.
 
@@ -828,14 +877,17 @@ Reducing advertisement frequency (longer intervals) decreases channel usage. Adv
 
 | Setting | Description |
 |---------|-------------|
-| Custom QuickSend | Long-press status-bar centre phrase; tap **Edit** to set text |
-| Custom QuickR1 / Custom QuickR2 | Optional quick-reply strings for supported flows |
+| Custom QuickSend | Fixed phrase for one-tap send: long-press status-bar centre, or **Custom** / **Qck** in a thread header |
+| Custom QuickR1 | Template for **Q1** / **QuickR1** (per-message quick reply); tap **Edit** |
+| Custom QuickR2 | Template for **Q2** / **QuickR2**; tap **Edit** |
 | Clear All Msgs | **Empty** — clears channel + DM messages from RAM only (not SD history) |
 | Auto Retry | Resend DMs when no ACK within timeout |
 | Auto Reset Path | With Auto Retry, failed delivery clears the cached route before retry |
 | Direct Message Acks | Tap **Set** to choose how many ACKs are required (0 = off) |
 | Mark Delivered Faster | Mark sent DMs delivered without waiting for ACK |
-| Replace HashCodes | Replace path hash tokens in displayed text with resolved names where known |
+| Replace HashCodes | **Enabled** / **Disabled** — show contact names instead of raw `[XX]` path-hash codes in transcripts (display only; default **Enabled**) |
+
+Quick-reply templates may include placeholders expanded from the message you are replying to: `(HP)` / `[HP]` (path hashes), `(HC)` / `[HC]` (hop count), `(SNR)` / `[SNR]`, `(RSSI)` / `[RSSI]`. Example: `Heard you on (HC) at (SNR)`. See [Replace HashCodes](#replace-hashcodes) for how `[XX]` tokens in message text relate to path hashes.
 
 ---
 
@@ -1085,29 +1137,41 @@ A 150 ms suppression window is applied after the dialog opens. This prevents the
 #### Enabling Autolock
 
 1. Go to **Mgmt → Lock**.
-2. Enable **Autolock**.
-3. Set the **Autolock Timer** (5 seconds to 1 hour).
+2. Set **Autolock** to **Enabled**.
+3. Tap **Set** on **Autolock Timer** and enter idle seconds (**5**–**3600**).
+4. Optional: set **Lock Background** to **Picture**, place a PNG at **Picture PNG** (or upload from WebUI), and pick **Lock Text Color**.
 
 The timer resets on every touch, keypress, or navigation event. The lock does not engage during the boot splash screen.
 
 #### Behaviour While Locked
 
-When the screen is locked, all touch input is ignored and a lock overlay is drawn over the entire display. Background mesh operations (receiving packets, storing messages) continue as normal — only the interactive interface is suspended.
+When locked, normal UI input is blocked and a full-screen overlay is drawn:
+
+- **Lock Background → None:** black screen (display may soft-off until you touch; see below).
+- **Lock Background → Picture:** your PNG fills the screen; touch or a key press turns the panel on and shows the time and hints on top.
+- Shows **HH:MM:SS** (device local time), **Locked**, and — if **F-Advert Tracking** is enabled — an orange **Tracking** badge.
+- Mesh receive, message storage, and radio activity continue; only the interactive UI is suspended.
+
+Configure appearance under **Mgmt → Lock** ([Page 5](#page-5--lock)).
 
 #### Unlocking
 
 **On touch devices:**
 
-1. Long-press anywhere on the screen for approximately 2 seconds. A progress arc shows how long to hold.
-2. Releasing before completion resets the progress; hold until the arc completes to unlock.
+1. Long-press anywhere for **2 seconds**. A progress bar and **Hold: X.Xs** countdown appear.
+2. Release early and the attempt resets; hold until the bar completes.
+
+**On keyboard devices (e.g. T-Deck):**
+
+- Press **Alt+L** to toggle lock, or use the same **2 s** long-press where touch is available.
 
 **After unlocking:**
 
-A 1.5–3 second grace period is applied so that the gesture used to unlock does not immediately trigger another action.
+A short grace period (~1.5–3 s) prevents the unlock gesture from immediately activating a control underneath.
 
 #### Soft-Off (Display Sleep)
 
-On touchscreen devices, the display enters **soft-off** (zero brightness) after the configured **Disp. Timeout** (**Mgmt → UI**) elapses. The touch panel remains active, so a single tap wakes the screen to its previous brightness level without requiring a hardware button. This is separate from autolock — both can be active simultaneously.
+**Mgmt → UI → Disp. Timeout** dims the backlight after inactivity; a tap wakes brightness. This is independent of **autolock** — both can be active. Entering lock while soft-off forces the panel on so the lock screen remains visible when **Lock Background → Picture** is used.
 
 ---
 
@@ -1347,9 +1411,55 @@ MeshCore supports two types of text messaging: **direct messages** (one-to-one, 
 - Message history per channel is stored on the device and persists across reboots
 - Up to the device storage limit, multiple channels can be joined simultaneously
 
-#### Quick Send
+#### Quick Send and quick replies
 
-A predefined short phrase (configured in **Mgmt → Messages → Custom QuickSend**) can be dispatched to the currently active conversation with a single long-press of the centre area of the status bar, or by tapping **Custom** / **Qck** in the transcript header while a channel or DM thread is open. This is useful for rapid status updates such as "OK" or "Heading back" without opening the full text editor.
+MeshCore provides three configurable message shortcuts in **Mgmt → Messages**:
+
+| Setting | UI label | What it does |
+|---------|----------|----------------|
+| **Custom QuickSend** | **Custom** / **Qck** (thread header); status-bar long-press | Sends the phrase **immediately** to the open channel or DM — no composer |
+| **Custom QuickR1** | **Q1** (WebUI); **QuickR1** (device composer) | Inserts expanded template text into the composer for a **reply** to a specific message |
+| **Custom QuickR2** | **Q2** (WebUI); **QuickR2** (device composer) | Second quick-reply template (same behaviour as Q1) |
+
+**Quick Send (Custom QuickSend):**
+
+- Long-press the **centre** of the status bar (shows the phrase briefly), or tap **Custom** / **Qck** in the channel or DM transcript header.
+- Sends at once; useful for canned status lines such as `OK` or `Heading back`.
+
+**Quick replies Q1 / Q2 (Custom QuickR1 / QuickR2):**
+
+- Configure both strings under **Mgmt → Messages** (up to 128 characters each).
+- **WebUI:** in an open channel or DM thread, tap **Q1** or **Q2** on a message row. The composer is prefilled with the template after placeholder expansion; for incoming channel traffic the WebUI may add an `@[sender]` prefix.
+- **Device:** in a **channel** thread, tap a message → **Reply** → tap **QuickR1** or **QuickR2** in the editor. Placeholders `(HP)`, `[HP]`, `(HC)`, `[HC]`, `(SNR)`, `[SNR]`, `(RSSI)`, `[RSSI]` are filled from that message’s route/SNR/RSSI data. Edit if needed, then confirm **OK** to send.
+- If a template is empty, the device shows **QuickR1 not set** / **QuickR2 not set**; the WebUI shows a similar notice.
+
+Quick Send and Q1/Q2 are separate: Quick Send transmits directly; Q1/Q2 only prepare (or prefill) a reply tied to a chosen message.
+
+#### Replace HashCodes
+
+MeshCore routes packets using shortened **path hashes** — the first 1, 2, or 3 bytes of each node’s public key (see **Mgmt → Advert → Path Hash Mode** and your **Device ID** on **Mgmt → Global**). On the air and in stored message text, those hops often appear as bracketed hex:
+
+| Pattern | Path hash size | Example |
+|---------|----------------|---------|
+| `[XX]` | 1 byte | `[A3]` |
+| `[XXXX]` | 2 bytes | `[A3F2]` |
+| `[XXXXXX]` | 3 bytes | `[A3F2C1]` |
+
+Bots, repeaters, and users may embed these tokens in channel or DM text (for example route reports, diagnostics, or templates that expand `(HP)` / `[HP]` to a hop list).
+
+**Replace HashCodes** (**Mgmt → Messages**, default **Enabled**) controls **display only**:
+
+- **Enabled:** in channel/DM transcripts and message detail, each matching `[XX]` / `[XXXX]` / `[XXXXXX]` token is shown as **`[ContactName]`** when that prefix matches a node in your **Contacts** list (same lookup as the map hash badge and route overlay).
+- **Disabled:** messages show the literal hex tokens as received — useful for debugging, support logs, or copying exact on-air path data.
+
+This does **not** change what was transmitted or what is saved on SD; it only changes how the device UI and WebUI render message bodies. Unknown hashes (no matching contact) stay as `[A3]` etc. The WebUI setting is the same (**Replace HashCodes** under node/message settings); unresolved hashes are shown in monospace grey, resolved ones as a name badge plus the hash.
+
+**When to use it:**
+
+- Leave **Enabled** for day-to-day reading — channel traffic and quick-reply expansions are easier to follow when hop codes become repeater or user names you already know.
+- Turn **Disabled** if you need the exact hash bytes (troubleshooting routes, comparing with a packet log, or matching **Path Hash Mode** on another node).
+
+Ensure repeaters and peers you care about are in **Contacts** (auto-add or manual); replacement only works for public-key prefixes you have stored locally.
 
 #### Unread state and marking read
 
@@ -1429,6 +1539,18 @@ For best results, position the device with a clear view of the sky. Some device 
 When **Advert Location** is enabled (Mgmt → Advert), your GPS coordinates are included in advertisement packets. Other nodes receive these coordinates and can plot your position on their maps. Disable **Advert Location** if you do not want to share your position.
 
 GPS coordinates are saved to persistent storage every 5 minutes while a fix is active. After a reboot, the last saved position is shown on the map immediately.
+
+#### Movement tracking (Tracker)
+
+**Mgmt → GPS → Tracking** controls automatic **flood adverts** when your position changes:
+
+1. Set **F-Advert Tracking** to **Enabled**.
+2. Set **Send tracking advert every** to the distance in metres you must move before another tracking advert is sent (default **15 m**).
+3. Ensure **GPS function** is on and the module has a valid fix (**Advert Location → GPS** if you want coordinates in those adverts).
+
+Each time you move at least that far from the last tracking anchor, the device issues a flood advert (rate-limited to about one attempt every 1.5 s). Other nodes can discover your updated position without waiting for the normal auto-advert schedule. An orange tracking icon in the status bar indicates tracking is enabled.
+
+On the WebUI, the same options appear under node settings as **Tracking** and **Track Dist m**.
 
 #### Offline Mapping
 
