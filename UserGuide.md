@@ -4,7 +4,7 @@ This guide explains how to use the MeshCore companion firmware with the on-devic
 
 > Drafted with AI assistance. If something here does not match what you see on your device, please report it so it can be corrected.
 
-> **This guide describes MC-Term v0.9.15** (in progress), based on **MeshCore 1.18.0**. Every screen has a **?** help (device: status bar, WebUI: top bar; Mgmt pages also in their header) for the view you are on.
+> **This guide describes MC-Term v0.9.15**, based on **MeshCore 1.18.0**. Every screen has a **?** help (device: status bar, WebUI: top bar; Mgmt pages also in their header) for the view you are on.
 
 ---
 
