@@ -6,6 +6,8 @@ This guide explains how to use the MeshCore companion firmware with the on-devic
 
 > **This guide describes MC-Term v0.9.16**, based on **MeshCore 1.18.0**. Every screen has a **?** help (device: status bar, WebUI: top bar; Mgmt pages also in their header) for the view you are on.
 
+> **Most asked:** [Show a map (map tiles)](#show-a-map-map-tiles) · [Open the WebUI](#open-the-webui-in-a-browser) · [Connect the phone app](#connect-the-meshcore-phone-app) · [Join your WiFi](#join-your-wifi) · [Update the firmware](#update-the-firmware) · [Back up and restore](#back-up-and-restore) · [Something doesn't work?](#9-troubleshooting)
+
 ---
 
 ## How to read this guide
@@ -32,6 +34,15 @@ How the guide marks things:
 
 - [How to read this guide](#how-to-read-this-guide)
 - [Quick Start in 10 Minutes](#quick-start-in-10-minutes)
+- [Step-by-step guides](#step-by-step-guides)
+  - [Show a map (map tiles)](#show-a-map-map-tiles)
+  - [Open the WebUI in a browser](#open-the-webui-in-a-browser)
+  - [Connect the MeshCore phone app](#connect-the-meshcore-phone-app)
+  - [Join your WiFi](#join-your-wifi)
+  - [Update the firmware](#update-the-firmware)
+  - [Back up and restore](#back-up-and-restore)
+  - [Join a private channel](#join-a-private-channel)
+  - [Show your node on the MeshCore analyzers (MQTT)](#show-your-node-on-the-meshcore-analyzers-mqtt)
 - [Glossary](#glossary)
 
 1. [Introduction](#1-introduction)
@@ -91,6 +102,12 @@ How the guide marks things:
    - [Manual Contact Import](#85-manual-contact-import)
    - [Optimisation Tips](#86-optimisation-tips)
 9. [Troubleshooting](#9-troubleshooting)
+   - [First checks](#first-checks-try-these-before-anything-else)
+   - [Map & GPS](#map--gps-problems)
+   - [WiFi, WebUI & app connection](#wifi-webui--app-connection-problems)
+   - [Radio, contacts & messages](#radio-contacts--messages-problems)
+   - [Power, storage & updates](#power-storage--updates-problems)
+   - [Clock & time](#clock--time-problems)
 10. [Best Practices](#10-best-practices)
 
 ---
@@ -146,6 +163,86 @@ How the guide marks things:
 3. **A companion device does not relay messages.** To cover more distance you need **repeaters**, ideally placed high up ([Section 3.3](#33-node-roles)).
 4. **Be patient after sending an advert.** Contacts show up when their adverts are heard, not instantly.
 5. **Never share the repeater admin password or private key** over the mesh ([Section 10](#10-best-practices)).
+
+---
+
+## Step-by-step guides
+
+Short answers to the questions asked most often. Each guide links to the full description.
+
+### Show a map (map tiles)
+
+The map needs map pictures, called **tiles**. The device downloads them itself and keeps them, so the map also works later without internet.
+
+1. **Connect the device to a WiFi with internet.** **Mgmt → WiFi**: a profile in **Station** mode with your router or your phone's hotspot (see [Join your WiFi](#join-your-wifi)). The device's own hotspot (Access Point) has no internet, and in Bluetooth mode WiFi is off.
+2. **Mgmt → Map**: **Network Tiles** = **Enabled** and **Local Tiles** = **Enabled** (Local Tiles is on by default; it is needed to *save* the downloaded tiles).
+3. Open the **Map** tab and move and zoom over your area. Missing tiles are downloaded and saved in the **Tiles Folder** (`/tiles`) on the storage chosen in **Mgmt → Global → Primary Disk** (internal storage or SD card).
+4. Done. The areas and zoom levels you looked at stay on the device; with WiFi off the map shows them from storage.
+
+**Map stays black?** The blue banner at the top of the map says what is missing: *Mgmt > Map: Network Tiles on + WiFi* or *Join a WiFi with internet: Mgmt > WiFi*. The WebUI shows the same hint on **Mgmt → Map**. The **Network Tiles** row on **Mgmt → Map** shows **No WiFi** while it cannot download.
+
+**Good to know:**
+
+- The **Map tab in the WebUI** loads its tiles over your browser's own internet connection, so it works even when the device has no tiles ([§5.3.1](#531-webui-map-tab)).
+- You can also copy a ready-made tile folder onto the SD card with a computer: [§8.2 Map Tiles Setup](#82-map-tiles-setup).
+- Other map styles (topographic, cycling, …): **Mgmt → Map → Tile Source**.
+- The Heltec V3 has no map on the device (WebUI map only).
+
+### Open the WebUI in a browser
+
+The WebUI is the same interface in a web browser on your phone or computer.
+
+1. **Mgmt → WiFi → WebUI** = **Enabled** (default Disabled).
+2. Make WiFi the active connection: tap the **WiFi** badge in the status bar (asks first).
+3. Put your phone or computer on the **same WiFi** as the device, or connect it to the device's own WiFi (Access Point mode).
+4. Open `http://<devicename>.local`, the **IP** shown on **Mgmt → WiFi**, or `http://192.168.4.1` in Access Point mode.
+5. Log in with user `admin` and the six-digit **Custom PIN** from **Mgmt → BLE**.
+
+Not loading? **Mgmt → WiFi → WebUI Server** must show **Running**. Details: [§5.2 Accessing the WebUI](#52-accessing-the-webui).
+
+### Connect the MeshCore phone app
+
+- **Bluetooth:** the device must be in Bluetooth mode (tap the **BLE** badge in the status bar, or **Use BLE** on **Mgmt → BLE**). In the app, pick your device and enter the pairing PIN: the **Custom PIN** on **Mgmt → BLE**. Pairing fails? Delete the old pairing on the phone and pair again.
+- **WiFi:** with WiFi as the active connection the app can connect to the device's IP address, port **5000**. Only one app connection at a time: a new one replaces the old one.
+- **USB cable (computer):** turn on **Mgmt → UI → USB Companion** ([USB Companion mode](#usb-companion-mode)).
+
+Bluetooth and WiFi are not active at the same time. Details: [§6.8 Connectivity Transports](#68-connectivity-transports).
+
+### Join your WiFi
+
+1. **Mgmt → WiFi → New Profile → Add**, enter a name (for example *Home*). The editor opens with a new **Station** profile.
+2. Enter **SSID** = your network name and **Password** = your WiFi password. Only 2.4 GHz networks work.
+3. Tap **Connect** (saves and switches to it). **Save** only stores it.
+4. The **IP** at the bottom of **Mgmt → WiFi** shows the address once it is connected.
+
+Several saved networks are tried in turn. Details: [Page 1 — WiFi](#page-1--wifi), [§8.3 WiFi Profile Management](#83-wifi-profile-management).
+
+### Update the firmware
+
+- **Online (easiest):** **Mgmt → Update** → **Check** → **Install update**. Needs WiFi in Station mode with internet and a set clock. Settings, contacts, channels and identity are kept.
+- **WebUI file upload:** **Mgmt → Global → FW upgrade** in the WebUI, with the `.bin` file for your board (the file without `-merged`) from the [releases page](https://github.com/dabeani/meshcoreterm/releases).
+- **USB:** [flasher.meshcore.io](https://flasher.meshcore.io) in Chrome or Edge ([§2.2](#22-flashing-firmware)).
+
+Details: [§6.9 Firmware Updates](#69-firmware-updates).
+
+### Back up and restore
+
+1. Insert an SD card (backups are stored on the card).
+2. **Mgmt → Backup → New** (device or WebUI). The slot holds identity, contacts, channels, settings and WiFi profiles; messages and map tiles are not included.
+3. To restore: select the slot → **Restore** → confirm. The device restarts with the restored state.
+
+A backup contains your **private key**: keep the card safe. Details: [Page 19 — Backup](#page-19--backup).
+
+### Join a private channel
+
+- **Public hashtag channel:** **Mgmt → Channels → Add channel** (WebUI: **+ Add**) and enter `#name`. Everyone who uses the same name joins the same channel.
+- **Private channel with a key:** **Mgmt → Channels → Join channel**, or long-press the **Msgs** tab for 2 seconds: enter the name and the key you were given.
+
+Details: [§6.2 Channels & Group Communication](#62-channels--group-communication).
+
+### Show your node on the MeshCore analyzers (MQTT)
+
+WiFi in Station mode with internet, a set clock and your three-letter airport (IATA) code: **Mgmt → MQTT** → **IATA code** → pick an analyzer in **Slot 1** → **Observer uplink** = **Enabled**. Step by step: [§6.12 MQTT Observer Uplink](#612-mqtt-observer-uplink-setup-step-by-step).
 
 ---
 
@@ -886,7 +983,7 @@ The Map tab shows an interactive geographic view of all GPS-enabled mesh nodes.
 | Info card (bottom-left) | The selected node: name, **(n/x)** when several nodes share the spot, and one line with type, hops, distance and age. Tap the card to open the contact |
 | Info box (top-left, blue) | Altitude, speed (km/h, estimated from GPS) and zoom level; toggle with `T` (WebUI: **Alt Info Bar**) |
 | Zoom badge `Z<n>` (top-left) | Shown briefly after zooming |
-| Blue "No valid map data on SD card" banner | No tiles available (neither local nor network) |
+| Blue "No map tiles" banner | No tiles available (neither saved nor from the network). A second line says what to do: *Mgmt > Map: Network Tiles on + WiFi* (Network Tiles off and no saved tiles) or *Join a WiFi with internet: Mgmt > WiFi* (Network Tiles on, but no WiFi network joined). The WebUI **Mgmt → Map** page shows the same hint. See [Show a map](#show-a-map-map-tiles) |
 | Orange "No GPS fix" / blue "GPS off" banner | GPS is searching for a fix / GPS is disabled |
 | Light-blue ring around ME | GPS accuracy (HDOP × 2 m) |
 | "Map data from OpenStreetMap" (bottom-right) | Attribution |
@@ -936,10 +1033,10 @@ To return to the normal map (all GPS contacts), **leave the Map tab** (switch to
 
 The map renders from two sources:
 
-1. **SD card** — slippy-tile image files stored in the standard `{z}/{x}/{y}.png` directory hierarchy. The root tiles directory is configurable in **Mgmt → Map → Tiles Folder**. The GUI caches up to 32 tiles in device RAM (fewer on boards with less memory; LRU eviction) to minimise repeated SD card reads during panning.
+1. **Saved tiles** — slippy-tile image files stored in the standard `{z}/{x}/{y}.png` directory hierarchy on the storage chosen in **Mgmt → Global → Primary Disk** (internal storage or SD card). The root tiles directory is configurable in **Mgmt → Map → Tiles Folder** (default `/tiles`). The GUI caches up to 32 tiles in device RAM (fewer on boards with less memory; LRU eviction) to minimise repeated SD card reads during panning.
 2. **Network** — tiles downloaded over WiFi from the **Tile Source** (Mgmt → Map: OpenStreetMap, OSM Germany, OpenTopoMap, Humanitarian, CyclOSM or a custom URL) when **Network Tiles** is enabled and WiFi is connected. Missing tiles are fetched on demand and, when **Local Tiles** is also enabled, saved under **Tiles Folder** on the storage selected by **Primary Disk** (internal flash or SD card).
 
-On devices without an SD card and without WiFi connectivity, the map is black with the *No valid map data* banner, but node positions are still plotted correctly.
+Without saved tiles and without a WiFi connection the map is black with the *No map tiles* banner, but node positions are still plotted correctly.
 
 #### Tiles Directory Picker
 
@@ -1191,12 +1288,15 @@ All lock options are under the **LOCK** section on this page (not on **Mgmt → 
 | Device Names | **Enabled** (default): the map badges show the contact name, cut to 7 characters on the device and to 14 in the WebUI; a contact without a name keeps its node ID. **Disabled**: the badges show the node ID (hash). A tap on a badge shows the full name in both modes. The device map and the WebUI map share this setting; the WebUI map also has a **Names / IDs** switch ([§5.3.1](#531-webui-map-tab)). |
 | ID Bytes | With **Device Names** Disabled: how many bytes of the node ID the map badges show: **Auto** (= your own Path Hash Mode) or fixed **1**, **2**, **3**. Fixed width keeps badges comparable; repeaters write their ID into a path at the size the sender chose. |
 | Badge Size | **Normal** or **Compact** (#183). Compact draws the map badges with a tiny 3×5-pixel hex font and 1-pixel padding, so a 1-byte badge is 11×9 pixels instead of about 18×11 and dense areas stay readable. The coloured border (hop count) and the fill (node type) stay. A name badge (**Device Names** Enabled) keeps the normal font and only gets the 1-pixel padding. The same setting changes the WebUI map badges. |
-| Tiles Folder | Current SD tiles root; tap **Open** for the folder browser (**Use** / **Cancel**) |
+| Tiles Folder | Folder of the saved tiles (default `/tiles`) on the Primary Disk; tap **Open** for the folder browser (**Use** / **Cancel**) |
 | Local Tiles | Read tiles from **Tiles Folder**; also required to **save** network downloads into that cache |
 | Network Tiles | Download missing tiles over WiFi when connected, from whichever source **Tile Source** selects |
 | Tile Source | Tap to cycle through five providers: **OSM** (OpenStreetMap, default), **OSM DE**, **Topo** (OpenTopoMap), **HOT** (Humanitarian), **CyclOSM**; the row shows the active host |
 | Custom | Enter your own HTTPS PNG template (e.g. `https://host/{z}/{x}/{y}.png`) instead of a preset (WebUI: **Tile Host** + **Custom Tile URL**) — both the device and the WebUI map load from this same source |
 | *WebUI only* | **Web map tiles** (use the device cache or the browser's own tile loading) |
+| *WebUI only* | An orange hint at the top of the page when the device map has no tiles, with the same cause as the device map banner ([Show a map](#show-a-map-map-tiles)) |
+
+**Quick setup:** WiFi in Station mode with internet, **Network Tiles** and **Local Tiles** Enabled, then move the map over your area: [Show a map (map tiles)](#show-a-map-map-tiles).
 
 **Map badge colours (Hop colours):** the fill shows the node type (orange = repeater, blue = room server, green = sensor, black = companion/user). The 1-pixel border shows how many hops the node's last advert travelled: green = direct, sky blue = 1, periwinkle = 2, violet = 3, pink = 4, orange = 5, red = 6 or more, grey = unknown. The WebUI map uses the same colours; the Map help (**?**) lists them too.
 
@@ -3021,9 +3121,9 @@ SD **Backup** (Mgmt page 19) snapshots the stored device data to named slots on 
 
 ### 8.2 Map Tiles Setup
 
-> **In plain words:** The map needs picture tiles. Easiest way: connect the device to WiFi with internet, turn on **Mgmt → Map → Network Tiles** *and* **Local Tiles**, and pan around — tiles are downloaded and saved for offline use. Alternatively copy a prepared tile folder onto an SD card.
+> **In plain words:** The map needs picture tiles. Easiest way: connect the device to a WiFi **with internet** (Station mode), turn on **Mgmt → Map → Network Tiles** *and* **Local Tiles**, and pan around — tiles are downloaded and saved for offline use. Alternatively copy a prepared tile folder onto an SD card. Short version: [Show a map (map tiles)](#show-a-map-map-tiles).
 
-Map imagery uses the standard slippy-tile layout: each file is `{z}/{x}/{y}.png` (e.g. `12/2048/1365.png`). The root directory is set in **Mgmt → Map → Tiles Folder** (default is often `/tiles`).
+Map imagery uses the standard slippy-tile layout: each file is `{z}/{x}/{y}.png` (e.g. `12/2048/1365.png`). The root directory is set in **Mgmt → Map → Tiles Folder** (default `/tiles`).
 
 You can load tiles in two ways: copy them onto the device in advance, or let the firmware download them over WiFi when **Network Tiles** is enabled.
 
@@ -3038,16 +3138,14 @@ The **local tile cache** — both pre-copied tiles and tiles saved after a netwo
 
 Switching **Primary Disk** changes where new network downloads are saved and where **Local Tiles** reads from. Use **Mgmt → Map → Tiles Folder → Open** to pick the subdirectory (e.g. `/tiles`) on whichever backend is active.
 
-On boards that use a remote SD (e.g. some SenseCAP setups), **SD Card** primary may store tiles on the companion SD module; behaviour matches **Primary Disk = SD Card** in the UI.
+On the SenseCAP Indicator the SD card sits on its second chip (RP2040); with **Primary Disk = SD Card** the tiles are stored on that card, exactly as on the other boards.
 
 #### Preparing tiles manually (offline copy)
 
 1. Use a tile tool such as [MOBAC (Mobile Atlas Creator)](http://mobac.sourceforge.net), [MAPC2MAPC](https://www.the-thorns.org.uk/mapping/), or a `wget`-style slippy downloader
 2. Select the same source as **Mgmt → Map → Tile Source** (or another compatible one) and your area of interest
 3. Export zoom levels **8–16** (or fewer on small cards; zoom 16 grows quickly)
-4. Copy the `{z}/{x}/{y}.png` tree onto the chosen storage:
-   - **Internal primary:** copy into the internal-flash (LittleFS) path that matches **Tiles Folder** (via USB mass storage, backup restore, or another supported transfer path for your board)
-   - **SD Card primary:** copy onto the microSD, then set **Tiles Folder** to that directory
+4. Copy the `{z}/{x}/{y}.png` tree onto the microSD card with a computer, then set **Primary Disk** to **SD Card** and **Tiles Folder** to that directory. Internal storage is filled by the network download described below.
 
 **On-device folder selection:**
 
@@ -3059,11 +3157,10 @@ The map reads from that cache. A **32-tile LRU RAM cache** avoids re-reading sto
 
 #### Network tile download (WiFi)
 
-When the device is on **WiFi** with internet access:
-
-1. Enable **Mgmt → Map → Network Tiles** (and **WebUI → Map → Network Tiles** if you use the browser UI)
-2. Enable **Mgmt → Map → Local Tiles** — **required** if downloads should be **saved** for later offline use. With Local Tiles off and Network Tiles on, tiles are shown from the network but **not** written to storage (RAM-only for that session).
-3. Pan the map to areas that are not yet cached; missing tiles are fetched from the selected **Tile Source**, displayed immediately, and written under **Tiles Folder** on **internal flash** or **SD card**, according to **Primary Disk**
+1. Join a WiFi network **with internet** in **Station** mode (**Mgmt → WiFi**). The device's own access point has no internet, and in Bluetooth mode WiFi is off. While Network Tiles is enabled but cannot download, its row shows **No WiFi**.
+2. Enable **Mgmt → Map → Network Tiles** (device or WebUI **Mgmt → Map**: the same setting)
+3. Enable **Mgmt → Map → Local Tiles** — **required** if downloads should be **saved** for later offline use. With Local Tiles off and Network Tiles on, tiles are shown from the network but **not** written to storage (RAM-only for that session).
+4. Pan the map to areas that are not yet cached; missing tiles are fetched from the selected **Tile Source**, displayed immediately, and written under **Tiles Folder** on **internal flash** or **SD card**, according to **Primary Disk**
 
 Firmware checks the local cache first, then the network. After a successful download, the PNG is stored at `{Tiles Folder}/{z}/{x}/{y}.png` on the selected backend so later sessions (or **Local Tiles** only, without WiFi) can reuse it.
 
@@ -3228,42 +3325,63 @@ The contact is immediately added to your list. Sending a message to this contact
 5. **Is the USB power strong enough?** (Large screens need a proper power supply.)
 6. **Did you restart the device?** A reboot (**Mgmt → Global → Reboot**) solves many transient problems.
 
-### Detailed table
+The tables are grouped by topic. Each row: what you see, the most likely cause, what to do.
+
+### Map & GPS problems
 
 | Symptom | Most Likely Cause | Recommended Action |
 |---------|------------------|--------------------|
-| "Storage layout update" at the first boot after updating to v0.9.15 | One-time conversion of the saved adverts into 16 subfolders | Normal, about 1 minute; it continues after a power cut. Older backups can still be restored |
-| Reboot / Shutdown says "Save failed" | A settings, mesh or contact save failed (e.g. SD card error) | The message names what failed. Fix the cause (SD card), or choose Reboot again within 15 s to restart anyway -- the unsaved changes are then lost The save part of a reboot is limited to about 15 s and is skipped at once when the contact store is already failing (event log: **reboot flush skipped** / **reboot flush over budget**), so a reboot can never hang in it. |
-| WebUI firmware upload stays on "Saved - rebooting..." or ends with "Firmware saved; persistence flush failed" | The save before the restart failed: the internal flash is full or the card fails. The new image is already selected | Free space (Storage page: capacity; delete files, or on the SenseCAP let the advert files move to the card), then **Mgmt → Global → Reboot** twice within 15 s, or press reset. The device then starts the uploaded firmware. Older firmware (up to v0.9.15) could sit in this save for ever: reset the device |
-| WebUI not reachable although WiFi is connected | WebUI switched off | **Mgmt → WiFi → WebUI** on; **WebUI Server** must show **Running** |
-| Device restarts, **Mgmt → Global → Reset** shows **Brownout** | Supply voltage too low (weak battery, thin cable, weak USB port) | Charge the battery, use a good cable and power supply; WiFi failures often start here because WiFi needs the most power |
-| MQTT slot does not connect | No IATA code, no internet over WiFi, or not enough free memory | Set the **IATA code**, check that WiFi is in Station mode with internet; the slot status shows the error and the retry time |
-| Screen stays dark on boot | Inadequate USB power (especially CrowPanel 7") | Use a USB power supply rated for at least 10 W; try a powered USB hub |
-| No contacts appearing | No nearby nodes or wrong radio settings | Verify frequency, bandwidth, SF, CR in Mgmt → Radio; check that at least one other node is powered and on the same settings |
-| Map tiles not displaying | Cache empty, wrong folder, Local Tiles off, or bad files | Check **Primary Disk** (SD inserted if SD primary); **Tiles Folder** must contain zoom folders; enable **Local Tiles** for cache reads; for network fill, also enable **Network Tiles** + WiFi |
+| Map stays black, blue **No map tiles** banner | No saved tiles, and Network Tiles off or no WiFi with internet | Follow the second banner line (also shown on WebUI **Mgmt → Map**): join a WiFi in **Station** mode with internet and enable **Mgmt → Map → Network Tiles** + **Local Tiles**, then move the map ([Show a map](#show-a-map-map-tiles)). Copied tiles: check **Primary Disk** (SD inserted if SD primary) and that **Tiles Folder** contains the zoom folders |
 | Map shows "No GPS fix" | GPS module searching; no satellite signal | Move to an open area with clear sky view; allow 3–5 minutes for cold start; verify GPS is enabled in Mgmt → GPS |
 | Map tiles load from network but are slow | WiFi connected via coprocessor with limited RPC bandwidth | Normal behaviour on CrowPanel 7"; tiles load in the background — panning speed improves as the RAM cache fills |
-| Touch not responding | Autolock is active | Long-press anywhere on the screen for 2 seconds to unlock; with a Security Lock a tap opens the PIN pad or the dots |
+
+### WiFi, WebUI & app connection problems
+
+| Symptom | Most Likely Cause | Recommended Action |
+|---------|------------------|--------------------|
 | WiFi won't connect | Wrong SSID or password | Re-enter credentials in Mgmt → WiFi; check that the access point is reachable and using a 2.4 GHz band (5 GHz not supported) |
-| Messages show `x` (not delivered) | Destination out of range, stale path, or no repeater coverage | Tap the contact → **RSTPath**; enable Auto Retry and Auto Reset Path; check the route with **Trace** |
-| Repeater login fails | Wrong admin password or insufficient ACL role | Verify the password; if forgotten, reset the repeater via USB |
-| NTP not syncing | No WiFi connectivity or NTP server unreachable | Check WiFi status; verify the NTP server in Mgmt → Date/Time; for offline networks use GPS or manual time entry |
-| **NTP Status** stuck on **Syncing...** | SNTP not completing, NTP blocked by higher prio, or interval **Once** already done | Serial: `debug clock on`; look for `[CLK] ntp configTzTime`, `sntp_cb`, `may_apply ... DENY winner=`; confirm **NTP** in **Sync Prio** and WiFi IP |
-| Clock wrong by ~1 h (e.g. UK BST) | Wrong timezone or missing DST rules | Use `BST` or `UK` for UK (with DST), `CET` for Central Europe, or `UTC+2` for fixed offset; not IANA names like `Europe/London`; save TZ then confirm status bar; enable NTP + WiFi for sync |
-| System clock shows wrong year | Bad GPS time or rogue NTP source | The firmware validates time against a 2020–2050 plausibility range; if GPS is providing a wildly wrong date, try disabling GPS time sync and using NTP only |
-| Stats graphs appear empty | No radio packets yet received | Wait for radio events; graphs populate on each received and transmitted packet |
-| Device reboots during WiFi/BLE switch | Not expected: the switch is live on every board except the T-Display P4 (which reboots by design) | Report it with the serial log (or **Copy Debug Snapshot** from the WebUI help) |
-| App over USB cannot connect | **USB Companion** is off | Turn on **Mgmt → UI → USB Companion** (device or WebUI). With it off, the USB port is the debug log/CLI port. |
-| No debug log or CLI on the USB port | **USB Companion** is on | Turn it off on **Mgmt → UI** (device or WebUI). The log and the CLI come back at once. |
 | WebUI does not load | Device not on WiFi or wrong IP address | Check WiFi status (Mgmt → WiFi); **WebUI** must be Enabled and WiFi the active connection; open `http://<IP>` or `http://<devicename>.local` |
+| WebUI not reachable although WiFi is connected | WebUI switched off | **Mgmt → WiFi → WebUI** on; **WebUI Server** must show **Running** |
 | WebUI shows stale data after reconnecting | Browser WebSocket reconnecting | The browser reconnects automatically; wait 1–3 seconds after the page indicates "Connected" for all data to repopulate |
 | BLE pairing fails | Wrong PIN entered on the connecting device | The PIN is the 6-digit **Custom PIN** in Mgmt → BLE; delete the existing pairing on the phone and pair again |
-| SD card not detected | Card not fully seated or incompatible format | Reseat the card; ensure it is formatted as FAT32; cards larger than 32 GB may need to be reformatted |
+| App over USB cannot connect | **USB Companion** is off | Turn on **Mgmt → UI → USB Companion** (device or WebUI). With it off, the USB port is the debug log/CLI port. |
+| No debug log or CLI on the USB port | **USB Companion** is on | Turn it off on **Mgmt → UI** (device or WebUI). The log and the CLI come back at once. |
+| Device reboots during WiFi/BLE switch | Not expected: the switch is live on every board except the T-Display P4 (which reboots by design) | Report it with the serial log (or **Copy Debug Snapshot** from the WebUI help) |
+| MQTT slot does not connect | No IATA code, no internet over WiFi, or not enough free memory | Set the **IATA code**, check that WiFi is in Station mode with internet; the slot status shows the error and the retry time |
+
+### Radio, contacts & messages problems
+
+| Symptom | Most Likely Cause | Recommended Action |
+|---------|------------------|--------------------|
+| No contacts appearing | No nearby nodes or wrong radio settings | Verify frequency, bandwidth, SF, CR in Mgmt → Radio; check that at least one other node is powered and on the same settings |
+| Messages show `x` (not delivered) | Destination out of range, stale path, or no repeater coverage | Tap the contact → **RSTPath**; enable Auto Retry and Auto Reset Path; check the route with **Trace** |
+| Repeater login fails | Wrong admin password or insufficient ACL role | Verify the password; if forgotten, reset the repeater via USB |
 | Duplicate contacts appearing | Two nearby nodes generating identical public key prefix bytes | Use **Manual Add** to clarify identities; this is rare but can occur with large meshes |
 | Unread badges after reading on phone only | Read state is not synced from the companion app after disconnect | Tap **Read** in the thread header, or open the thread on device; new traffic while companion is connected is marked read automatically |
 | Alarm does not sound | **Alarm Seconds** is 0, trigger off, phrase/match/sender filter doesn't fit, or sounds muted | Set **Alarm Seconds** above 0; check **Trigger**, **Phrase**, **Match**, **Senders/Channels** and **Mgmt → Sound → All Sounds** / Quiet Hours; test with a message from an allowed sender (see [Page 20 — Alarm](#page-20--alarm)) |
 | Airview shows only a flat quiet column | Nobody transmitting on your settings, or radio settings differ from the others | Check Freq/BW/SF/CR, send an advert and look for your red **TX** mark (see [Airview](#airview-mgmt--stats--radio--airview-device-and-webui)) |
+| Stats graphs appear empty | No radio packets yet received | Wait for radio events; graphs populate on each received and transmitted packet |
 
+### Power, storage & updates problems
+
+| Symptom | Most Likely Cause | Recommended Action |
+|---------|------------------|--------------------|
+| Screen stays dark on boot | Inadequate USB power (especially CrowPanel 7") | Use a USB power supply rated for at least 10 W; try a powered USB hub |
+| Device restarts, **Mgmt → Global → Reset** shows **Brownout** | Supply voltage too low (weak battery, thin cable, weak USB port) | Charge the battery, use a good cable and power supply; WiFi failures often start here because WiFi needs the most power |
+| Touch not responding | Autolock is active | Long-press anywhere on the screen for 2 seconds to unlock; with a Security Lock a tap opens the PIN pad or the dots |
+| SD card not detected | Card not fully seated or incompatible format | Reseat the card; ensure it is formatted as FAT32; cards larger than 32 GB may need to be reformatted |
+| "Storage layout update" at the first boot after updating to v0.9.15 | One-time conversion of the saved adverts into 16 subfolders | Normal, about 1 minute; it continues after a power cut. Older backups can still be restored |
+| Reboot / Shutdown says "Save failed" | A settings, mesh or contact save failed (e.g. SD card error) | The message names what failed. Fix the cause (SD card), or choose Reboot again within 15 s to restart anyway -- the unsaved changes are then lost The save part of a reboot is limited to about 15 s and is skipped at once when the contact store is already failing (event log: **reboot flush skipped** / **reboot flush over budget**), so a reboot can never hang in it. |
+| WebUI firmware upload stays on "Saved - rebooting..." or ends with "Firmware saved; persistence flush failed" | The save before the restart failed: the internal flash is full or the card fails. The new image is already selected | Free space (Storage page: capacity; delete files, or on the SenseCAP let the advert files move to the card), then **Mgmt → Global → Reboot** twice within 15 s, or press reset. The device then starts the uploaded firmware. Older firmware (up to v0.9.15) could sit in this save for ever: reset the device |
+
+### Clock & time problems
+
+| Symptom | Most Likely Cause | Recommended Action |
+|---------|------------------|--------------------|
+| NTP not syncing | No WiFi connectivity or NTP server unreachable | Check WiFi status; verify the NTP server in Mgmt → Date/Time; for offline networks use GPS or manual time entry |
+| **NTP Status** stuck on **Syncing...** | SNTP not completing, NTP blocked by higher prio, or interval **Once** already done | Serial: `debug clock on`; look for `[CLK] ntp configTzTime`, `sntp_cb`, `may_apply ... DENY winner=`; confirm **NTP** in **Sync Prio** and WiFi IP |
+| Clock wrong by ~1 h (e.g. UK BST) | Wrong timezone or missing DST rules | Use `BST` or `UK` for UK (with DST), `CET` for Central Europe, or `UTC+2` for fixed offset; not IANA names like `Europe/London`; save TZ then confirm status bar; enable NTP + WiFi for sync |
+| System clock shows wrong year | Bad GPS time or rogue NTP source | The firmware validates time against a 2020–2050 plausibility range; if GPS is providing a wildly wrong date, try disabling GPS time sync and using NTP only |
 
 > **Something that used to be broken?** Fixed bugs (for example older problems with channels on SD, the Backup page title or the contact detail view) are listed per version in the [CHANGELOG](CHANGELOG.md). If your problem looks like one of them, update the firmware first (see [Section 6.9](#69-firmware-updates)).
 
