@@ -4,7 +4,7 @@ This guide explains how to use the MeshCore companion firmware with the on-devic
 
 > Drafted with AI assistance. If something here does not match what you see on your device, please report it so it can be corrected.
 
-> **This guide describes MC-Term v0.9.15**, based on **MeshCore 1.18.0**. Every screen has a **?** help (device: status bar, WebUI: top bar; Mgmt pages also in their header) for the view you are on.
+> **This guide describes MC-Term v0.9.16**, based on **MeshCore 1.18.0**. Every screen has a **?** help (device: status bar, WebUI: top bar; Mgmt pages also in their header) for the view you are on.
 
 ---
 
@@ -239,11 +239,15 @@ MeshCore companion firmware runs on a range of LoRa-equipped devices. The follow
 | LilyGO T-Deck (original) | 320×240 colour TFT | QWERTY keyboard + trackball | No GPS module |
 | Seeed Studio SenseCap Indicator | 480×480 colour TFT | Touchscreen | Dual MCU, hardware buttons |
 | Elecrow CrowPanel 3.5" | 480×320 colour TFT | Touchscreen | SD card for map tiles, buzzer, optional GPS header |
+| Elecrow CrowPanel Advance 5.0" (untested preview) | 800×480 colour TFT | Touchscreen | Hardware V1.2 / V1.3 with the SX1262 module; no SD card, sound or GPS port while the radio is used |
 | Elecrow CrowPanel Advanced 7" | 1024×600 colour IPS | Touchscreen | ESP32-P4, WiFi via coprocessor, speaker, optional GPS |
-| Heltec V4 with TFT display | 320×240 colour TFT | Touchscreen | Compact, buzzer, optional L76K GPS |
+| Heltec V4 with TFT display | 320×240 colour TFT | Touchscreen | Compact, optional buzzer module (GPIO6) and L76K GPS |
 | LilyGO T-Display P4 (preview) | 568×1232 AMOLED | Touchscreen | ESP32-P4, WiFi/BLE via ESP32-C6, L76K GPS, speaker, vibration, SD |
+| Seeed Wio Tracker L2 Pro | 320×240 colour TFT | Touchscreen | Handheld, L76K GPS, speaker, SD, 3000 mAh battery with solar input |
 
 Every board always runs the GUI and also accepts a phone or computer app over BLE, WiFi or USB ([Section 6.8](#68-connectivity-transports)).
+
+**Headless (WebUI-only) builds, experimental:** boards without a usable screen run the same firmware with the WebUI as their only user interface. Release files exist for the Heltec V3 (messages on its onboard OLED) and the Seeed XIAO ESP32S3 WIO (messages on the OLED of the XIAO expansion board, when it is plugged in); more boards are in preparation. See [Headless boards](#headless-webui-only-boards) in Section 7.2.
 
 ---
 
@@ -270,7 +274,7 @@ MC-Term is installed with the MeshCore web flasher, using the file from the MC-T
 
 **Step-by-step:**
 
-1. Download the file for your board from the [MC-Term releases page](https://github.com/dabeani/meshcoreterm/releases): `firmware_tdeckplus_v…` (T-Deck), `firmware_indicatorpro_v…` (SenseCAP Indicator), `firmware_elecrow35_v…` (CrowPanel 3.5″), `firmware_elecrow7_v…` (CrowPanel 7″), `firmware_heltecv4_v…` (Heltec V4 with display), `firmware_tdisplayp4_v…` (T-Display P4).
+1. Download the file for your board from the [MC-Term releases page](https://github.com/dabeani/meshcoreterm/releases): `firmware_tdeckplus_v…` (T-Deck), `firmware_indicatorpro_v…` (SenseCAP Indicator), `firmware_elecrow35_v…` (CrowPanel 3.5″), `firmware_elecrow50_v…` (CrowPanel Advance 5.0″), `firmware_elecrow7_v…` (CrowPanel 7″), `firmware_heltecv4_v…` (Heltec V4 with display), `firmware_tdisplayp4_v…` (T-Display P4), `firmware_wiotrackerl2_v…` (Wio Tracker L2 Pro), `firmware_heltecv3_v…` (Heltec V3, WebUI-only), `firmware_xiaos3wio_v…` (Seeed XIAO ESP32S3 WIO, WebUI-only).
 2. Open [https://flasher.meshcore.io](https://flasher.meshcore.io) in Chrome or Edge and choose **Custom Firmware**.
 3. **First installation:** use the `…-merged.bin` file and do a **full flash erase** (removes all settings).
    **Update:** use the file **without** `-merged`; no erase, settings are kept.
@@ -278,6 +282,8 @@ MC-Term is installed with the MeshCore web flasher, using the file from the MC-T
 5. Wait for the flash to complete (typically 30–90 seconds).
 
 > **Note:** Updates can also be installed without a cable: **Mgmt → Update** downloads new releases from GitHub over WiFi (device and WebUI), or use the **.bin upload** on the WebUI's Mgmt → Global page ([Section 6.9](#69-firmware-updates)).
+
+> **Headless (WebUI-only) boards:** the Heltec V3 image (`firmware_heltecv3_v…`) and the XIAO ESP32S3 WIO image (`firmware_xiaos3wio_v…`) are on the releases page; more boards without a screen are in preparation and have no release file yet. Both are flashed the same way (first installation with the full erase). After flashing, a board without Bluetooth opens its own WiFi network, a board with a user button starts in Bluetooth: see [Headless boards](#headless-webui-only-boards).
 
 > **Note:** After flashing, the first boot may take 1–2 minutes. The screen may flicker briefly while partitions and settings are initialised. This is normal.
 
@@ -296,9 +302,9 @@ The [Seeed SenseCap Indicator](#seeed-studio-sensecap-indicator) has **two** MCU
 | MCU | Role | How to flash |
 |-----|------|----------------|
 | **ESP32-S3** | Companion UI, LoRa, WiFi/BLE | [Web flasher](https://flasher.meshcore.io) (steps above) |
-| **RP2040** | microSD, sensors, buzzer, battery sense | **UF2 file** from GitHub **Releases** (not the web flasher) |
+| **RP2040** | microSD, sensors, buzzer, battery sense | **UF2 file** from GitHub **Releases** over USB (not the web flasher); from v0.9.16 on also online (**Mgmt → Update**) |
 
-The web flasher updates **only** the ESP32. On **every** release check if there is a NEW RP2040 image available , install the matching **RP2040** image from the same release, OR the latest one. The build artifact is named like `rp2040_indicator_<version>.uf2`. An older RP2040 image with a newer ESP32 build can break SD-primary storage, map tiles, sensors, and the buzzer.
+The web flasher updates **only** the ESP32. An RP2040 image from v0.9.16 or newer updates itself online: **Mgmt → Update** shows the state of the RP2040 part and installs a newer image through the ESP32 (see [Online update](#online-update-mgmt--update)). An older RP2040 image cannot do that, so install the RP2040 image of your release **once over USB** as described here. The file is named like `rp2040_indicator_<version>.uf2`. An older RP2040 image with a newer ESP32 build can break SD-primary storage, map tiles, sensors, and the buzzer.
 
 **Flash the RP2040 (drag-and-drop UF2):**
 
@@ -320,11 +326,11 @@ When both MCUs are running, two COM/serial devices may appear. Use the right one
 | **USB Serial Device** (Windows) | RP2040 | Optional RP2040 serial monitor |
 | **usbmodem** (macOS) | Often RP2040 when both are listed | UF2 drag-and-drop does not need a serial port |
 
-If the web flasher cannot find the device, connect only for ESP32 flashing (no BOOT held) and select the **CH340** port. For RP2040 updates, always use the UF2 steps above.
+If the web flasher cannot find the device, connect only for ESP32 flashing (no BOOT held) and select the **CH340** port. The first RP2040 update to v0.9.16 or newer uses the UF2 steps above; later ones run online.
 
 **After flashing:**
 
-- Confirm **Mgmt → Global → Admin → FW-MOD** matches your release (FW-MC is the MeshCore base version).
+- Confirm **Mgmt → Global → Admin → Firmware** shows your release, for example **MCTerm v0.9.16 (MeshCore v1.18.0)**.
 - Check SD-primary storage, map tiles, sensor readings, and buzzer behavior.
 - **Mgmt → Global → Admin → Reboot RP2040 (HW)** (double-tap to confirm) soft-resets the coprocessor without reflashing.
 
@@ -523,7 +529,7 @@ In **Discovered** mode (below), sorting is fixed by recency — tab taps show `s
 
 **More badges on a row:** route **F** (blue, flood), **D** (green, direct) or **xH** (orange, hops); yellow **FAV** for a favourite, or **TEL** when it may request your telemetry (not both); green **GPS** when its position is known; a red envelope for an unread DM.
 
-**Node ID prefix (v0.9.15):** each row starts with the node's ID (the first bytes of its public key), written in the hash size that node itself uses: `A3` = 1 byte, `A3F1` = 2 bytes, `A3F1C2` = 3 bytes (taken from its last advert). This replaces the former `1B/2B/3B` badge. If no advert of the node is known yet, the prefix uses the **ID Bytes** setting (Mgmt → Map). Use it to match the IDs you see in paths, traces and on the map.
+**Node ID (v0.9.15; after the name since v0.9.16):** each row shows the name first and then the node's ID (the first bytes of its public key; a long name is shortened so the ID stays visible), written in the hash size that node itself uses: `A3` = 1 byte, `A3F1` = 2 bytes, `A3F1C2` = 3 bytes (taken from its last advert). This replaces the former `1B/2B/3B` badge. If no advert of the node is known yet, the ID uses the **ID Bytes** setting (Mgmt → Map). Use it to match the IDs you see in paths, traces and on the map.
 
 **Discovered Nodes view:**
 
@@ -670,7 +676,7 @@ Each tile opens a detailed overlay. Key views:
 
 *Neighbours* — count, then one row per neighbour (name or prefix, age, SNR); **ReDiscover** asks the repeater to discover its neighbours again, select a row and **DelNeigh** removes it.
 
-*Regions* — the repeater's home and default region and its region list with flood allow/deny; **Refresh / Add / Save** (RW needed).
+*Regions* — the repeater's home and default region and its region list with flood allow/deny. Each region has three buttons: **SetD** makes it the default (shows **Def** when it is), **Set** makes it the home region (**Home** when it is), **Allow / Deny** switches flooding; tap a region's name to select it for **Delete** (WebUI: **Delete** on each row). Below: **Refresh / Add / Delete / Save** (RW needed). On 320 px screens at 200 % UI zoom a region takes two rows: name and flood state, the buttons below.
 
 *CLI* — a terminal with scrollback. Type commands using the on-screen or hardware keyboard. **Last** puts the previous command back into the input. T-Deck: type directly, Enter sends, Backspace deletes, Alt+C clears the output.
 
@@ -728,6 +734,7 @@ The header row (channel and DM threads) provides:
 - **Device (channels):** tap a message → **Reply** in the detail header (prefills `@[sender] `) → the composer shows **QuickR1** and **QuickR2** below the text field (same templates as Q1/Q2). DM threads on the device use **Custom** / **Qck** for QuickSend only; use the WebUI for per-message Q1/Q2 in DMs.
 
 - Messages are displayed in IRC-style with sender names coloured consistently by node identity
+- **Mentions (v0.9.16):** a name written as `@[Name]` anywhere in a message (the form **Reply** puts in front of an answer) is shown as that name in its name colour, without the `@[ ]`. Tap or click it to open the contact, on the device in the chat list and in the message detail, in the WebUI in the chat and in the message detail. It opens when exactly one contact has that name; otherwise a notice says so. The device shows up to 4 mentions per message this way; copying a message keeps the typed form.
 - A message that is nothing but a shared contact or channel link (`meshcore://contact/add?...` / `meshcore://channel/add?...` — the same format as the phone app's QR codes) offers a one-tap add instead of opening the detail view: **WebUI** shows it as an **Add contact** / **Join channel** button in place of the raw link; on the **device**, tapping that message shows a confirm with the name (and contact type, or channel name) before anything is added. This also works inside a room server's **Room Console** (Contacts → room contact → session), on the same line that hold-to-copy uses. A message that only mentions such a link alongside other text is left alone
 - **Tap any message row** to open the [message detail view](#message-detail-view) (full text, route, scope, repeats, delivery)
 - **Short-tap the channel title row** (`#N name` + scope badge) to cycle that channel's **region scope** assignment (see [Region scopes](#region-scopes-geo-filter))
@@ -736,7 +743,7 @@ The header row (channel and DM threads) provides:
 
 > **Phone / WebUI companion:** While Wi‑Fi or BLE companion transport is **connected**, new messages received on the device are stored as **already read**, so the on-device unread count stays lower after you read traffic on the phone app. Messages you read only on the phone **before** disconnecting are not synced as read — use **Read** on the device thread if badges remain.
 
-> **Note:** The **Public** channel is the default open channel shared by all MeshCore nodes. If you delete it, use **Mgmt → Channels → Restore Public** (WebUI: **Public**); it is re-created automatically only when no channel is left at boot.
+> **Note:** The **Public** channel is the default open channel shared by all MeshCore nodes. If you delete it, use **Mgmt → Channels → Restore Public** (WebUI: **Public**); it is added automatically only on a first start with no channel file. Deleting your last channel is respected: the empty list stays empty after a restart.
 
 #### Region scopes (geo-filter)
 
@@ -752,6 +759,8 @@ The header row (channel and DM threads) provides:
 **Configure scopes:** **Mgmt → Channels → Scopes** (add named regions with keys). **Default Scope** is the scope used by every channel whose Scope is **Def**. Per channel, **Scope** in Mgmt → Channels opens a list to choose from; a short tap on the transcript title cycles Default → each scope → Default.
 
 When you send on a scoped channel, the firmware applies that channel's scope before transmit (`applyRegionScopeForChannel`). Incoming messages store the scope name on the RAM message row so detail view can show it.
+
+**A reply keeps the scope of the message it answers (Reply With Scope):** when you use **Reply** (or **Q1** / **Q2** in the WebUI) on a channel message, the reply is sent with the scope that message arrived with, so it reaches the region it came from even when the channel is set to another scope. While you write such a reply, the device composer shows `[Reply:name]` and the WebUI channel header shows **Reply: name** instead of the channel's scope. This holds for that one reply: the next message in the channel uses the channel's scope again. In the WebUI the reply ends as soon as the text no longer starts with the inserted `@[sender]` mention; the header then shows the channel's scope again and the message is sent with it. A message that arrived without a scope, or with a scope this device does not have under **Scopes**, is answered with the channel's scope. To always use the channel's scope, set **Mgmt → Messages → Reply With Scope** to **Disabled** (device and WebUI, same setting).
 
 **Per-channel choices (v0.9.15):**
 
@@ -872,7 +881,7 @@ The Map tab shows an interactive geographic view of all GPS-enabled mesh nodes.
 | Element | Meaning |
 |---------|---------|
 | Blue circle with dot | Your current location ("ME") |
-| Node badge `[hash]` | A contact with a known position. The text is the node ID (width: **Mgmt → Map → ID Bytes**). **Fill = node type** (companion black, repeater orange, room server blue, sensor green), **border colour = hop count** (how far away the node was heard). **Badge Size: Compact** draws them in a tiny font |
+| Node badge | A contact with a known position. The text is the contact name, cut to 7 characters (**Mgmt → Map → Device Names**, default Enabled), or with Device Names Disabled the node ID `[hash]` (width: **Mgmt → Map → ID Bytes**); tap the badge for the full name. **Fill = node type** (companion black, repeater orange, room server blue, sensor green), **border colour = hop count** (how far away the node was heard). **Badge Size: Compact** draws them smaller (node IDs in a tiny font) |
 | Yellow ring | The selected node; it is drawn on top of nodes at the same spot (#303). WebUI: the marker whose popup is open |
 | Info card (bottom-left) | The selected node: name, **(n/x)** when several nodes share the spot, and one line with type, hops, distance and age. Tap the card to open the contact |
 | Info box (top-left, blue) | Altitude, speed (km/h, estimated from GPS) and zoom level; toggle with `T` (WebUI: **Alt Info Bar**) |
@@ -940,15 +949,15 @@ Navigate to **Mgmt → Map → Tiles Folder → Open** to choose which folder on
 
 ### 4.7 Management Tab
 
-> **Help on every page (v0.9.15):** the **?** button in each page header (right of the < > arrows) opens a short help for that page; drag to scroll, tap the header (**Back**) to close. Some features have their own help: tap the label **Path tools ?** (contact detail), **Touch Calib. ?** and **USB Companion ?** (UI page), **Primary Disk ?** (Global) and **Scopes ?** (Channels). The WebUI shows the same texts: **?** in the page header and next to Path tools, Primary storage, USB Companion, Touch Calibration, Scopes, Observer uplink (MQTT) and the map layer buttons.
+> **Help on every page (v0.9.15):** the **?** button in each page header (right of the < > arrows) opens a short help for that page; drag to scroll, tap the header (**Back**) to close. Some features have their own help: tap the label **Path tools ?** (contact detail), **Touch Calib. ?** and **USB Companion ?** (UI page), **Primary Disk ?** (Global) and **Scopes ?** (Channels). The WebUI shows the same texts: **?** in the page header and next to Path tools, Primary Disk, USB Companion, Touch Calib., Scopes, Observer uplink (MQTT) and the map layer buttons.
 
-The Management tab provides access to all device settings and administrative functions. Swipe left or right on the **overview grid**, or use the **◀ ▶** header arrows on a settings page, to navigate. There are **22 settings pages** (plus a three-page overview grid). Tap a tile on the overview to open that page. The page numbers below are reference numbers; the arrows and the overview follow the order shown in the [Overview Grid](#overview-grid).
+The Management tab provides access to all device settings and administrative functions. Swipe left or right on the **overview grid**, or use the **◀ ▶** header arrows on a settings page, to navigate. There are **23 settings pages** (plus a three-page overview grid). Tap a tile on the overview to open that page. The page numbers below are reference numbers; the arrows and the overview follow the order shown in the [Overview Grid](#overview-grid).
 
 **Switches:** every on/off setting in Management shows **Enabled** / **Disabled** (device and WebUI).
 
 #### Which pages do I need first?
 
-> **In plain words:** There are 22 pages, but you will rarely touch most of them.
+> **In plain words:** There are 23 pages, but you will rarely touch most of them.
 
 | Priority | Pages | Why |
 |----------|-------|-----|
@@ -982,9 +991,9 @@ GPS is hidden on builds without GPS support; the later tiles then move up by one
 | 3 | **UI** | Brightness, **Disp. Timeout**, **Quick Help**, **Battery %**, **Vibration** (T-Display P4, device and WebUI), UI Zoom, **Rotation**, **Color Scheme** (Dark/Light), **Battery 100%** calibration, **USB Companion**, **Touch Calib.** |
 | 4 | **Light** | Keyboard light/blink/timeout (T-Deck+), **KB Language**, display blink, **Blink Bright** — not theme (see UI) |
 | 5 | **Lock** | Autolock, **Security Lock** (PIN / Pattern), **Lock Now**, **Screen Saver**, lock background (**None / Picture / Channel / Sensors**), lock channel, PNG path, text colour, preview, timer |
-| 6 | **Map** | **Navigation Btn**, zoom buttons, **Def. Follow Me**, **ID Bytes**, **Badge Size**, **Tiles Folder**, local/network tiles, **Tile Source** preset, **Custom** tile URL |
+| 6 | **Map** | **Navigation Btn**, zoom buttons, **Alt Info Bar**, **Def. Follow Me**, **Default Zoom**, **Device Names**, **ID Bytes**, **Badge Size**, **Tiles Folder**, local/network tiles, **Tile Source** preset, **Custom** tile URL |
 | 7 | **Sound** | **All Sounds**, **When Connected**, **Quiet Hours**, volume, boot/DM/channel/ack sounds (each with a **Play** preview) |
-| 8 | **GPS** | Enable/pins/AutoBaud, status diagnostics, manual location, **Use Map Center**, **Tracking**, **Advert Location** |
+| 8 | **GPS** | Enable/interval/pins/AutoBaud, status diagnostics, manual location, **Use Map Center**, **Tracking**, **Advert Location** |
 | 9 | **Radio** | Freq, BW, SF, CR, Power, **Duty Cycle** (percent), advanced **CAD / Int. Thresh / AGC Reset / Flood / Direct TX Dly**, airtime factor, live duty, **TX Budget** |
 | 10 | **Advert** | Auto 0-hop/flood intervals, advert location, path hash, manual advert + **Scan Rpts** (15 s) |
 | 11 | **Messages** | QuickSend/QuickR1/QuickR2, clear RAM, retry/ack, **Replace HashCodes** |
@@ -998,6 +1007,7 @@ GPS is hidden on builds without GPS support; the later tiles then move up by one
 | 19 | **Backup** | SD backup slots: **New**, **Refresh**, **Restore**, **Delete**, **Repair**, **Multi-sel** (also in the WebUI) |
 | 20 | **Alarm** | Remotely-triggerable siren: DM/channel trigger phrases and match modes, sender/channel filters, display and keyboard blink |
 | 21 | **MQTT** | Observer uplink to the MeshCore analyzers or your own broker: IATA code, RX/TX packets, status interval, owner, three broker slots ([Page 21](#page-21--mqtt)) |
+| 22 | **Update** | Online firmware update: checks the GitHub release for this board, shows the new version and installs it; hidden on boards without a release file ([Section 6.9](#69-firmware-updates)) |
 
 ---
 
@@ -1013,7 +1023,7 @@ GPS is hidden on builds without GPS support; the later tiles then move up by one
 | **Device ID** | Read-only short hex prefix of your public key (width follows **Mgmt → Advert → Path Hash Mode**: 2 / 4 / 6 characters). **Long-press** the row to copy `Device ID: …` to the clipboard. |
 | **Public Key** | Tap the row or **View** to open the **Identity** detail (scrollable): name, grouped public key, private key (if export is enabled), **SD key file** path, and **SD bundle** path (`/meshcore_identity.json`). **Long-press** a section in the detail view to copy that block (public key as raw hex, etc.). |
 | **Save key to SD** | Tap the path area to edit the SD key file path; tap **Save** to write identity to SD (also writes the bundle JSON). |
-| **Load key from SD** | Tap the path area to edit; tap **Load** to import identity from SD. |
+| **Load key from SD** | Tap the path area to edit; tap **Load** to import identity from SD. It asks first; the current key stays under **Identities**. |
 | **Set private key** | Tap **Set** to paste a **128-character hex** private key (replaces the node identity; advanced). |
 | **Identities** | Shows how many identities (keys) are saved; **Open** lists them (up to 4 on Internal, 8 on the SD card) with storage, name and short key. Select one, then **Use** (switch to it and reboot), **New** (create one), **Copy** (to the other storage) or **Del** (not the active one, never the last one). **\*** marks the key the device runs with. **Del** removes every copy of that key (Internal and SD); with the **Internal** or **SD** filter only that copy. The confirm dialogs show the name and the short key, because several identities can carry the same name. Restoring a backup makes the backup's key the one in use, also after later reboots. Switching changes only the key and node name; contacts and settings stay. Also in the WebUI (**Global → Identities**). |
 
@@ -1022,7 +1032,7 @@ GPS is hidden on builds without GPS support; the later tiles then move up by one
 | Field | Meaning |
 |-------|---------|
 | **Uptime** | Time since boot |
-| **FW-MC** / **FW-MOD** | MeshCore base version, and the MC-Term version with git commit and **build hash** (8 hex digits). The build hash is the same on every board built from the same source, so you can see at a glance whether two devices run the same build. The WebUI Global page shows **Firmware** (commit, build time), **FW Hash** (build hash) and **Image** (this board's binary hash). |
+| **Firmware** / **Build** | **MCTerm vX.Y.Z (MeshCore vX.Y.Z)**: the MC-Term release and the MeshCore version it is based on (also on the start screen). **Build**: git commit and **build hash** (8 hex digits); the build hash is the same on every board built from the same source, so you can see at a glance whether two devices run the same build. The WebUI Global page shows **Firmware**, **Build** (commit, build time), **FW Hash** (build hash) and **Image** (this board's binary hash). |
 | **Heap** | Free internal RAM (and minimum seen) |
 | **PSRAM** | External RAM free/total (or `none`) |
 | **Flash** | Flash chip size |
@@ -1038,12 +1048,12 @@ GPS is hidden on builds without GPS support; the later tiles then move up by one
 | **Storage** | Summary of primary data stores (internal vs SD usage). |
 | **FW upgrade** | Hint only on device: upload a `.bin` from the WebUI **Global** page in the browser (not from the touchscreen). |
 | **Primary Disk** | (SD-capable builds) Toggle **Internal** vs **SD Card** for the authoritative binary prefs blob. **`/MCTerm/prefs.txt`** on SD stays in sync when a card is present (§8.1). Switching copies all managed settings; wait for progress to finish before removing the card. If the card does not answer at a start, that start runs from internal and the SD choice is kept: the next start with the card uses the SD again. |
-| **Format SD** | (device and WebUI; not on the SenseCAP Indicator) Erases the whole SD card and creates a new empty file system after a confirmation: map tiles, backups and all other files on the card are gone, data on Internal stays. Only while **Primary Disk = Internal** (with SD as Primary Disk the card holds your live data). On the CrowPanel 7 and T-Display P4 the device restarts and formats the card at the next start, before WiFi starts. |
+| **Format SD** | (device and WebUI) Erases the whole SD card and creates a new empty file system after a confirmation: map tiles, backups and all other files on the card are gone, data on Internal stays. Only while **Primary Disk = Internal** (with SD as Primary Disk the card holds your live data). On the CrowPanel 7 and T-Display P4 the device restarts and formats the card at the next start, before WiFi starts. On the **SenseCAP Indicator** the RP2040 module formats its card (FAT32 up to 32 GB, exFAT above); it needs the RP2040 firmware from this release (build 20261106) or newer, with an older RP2040 image the row is not shown. The SenseCAP reports the card in three states: **ready** (nothing extra shown), **no card** (WebUI Global: "SD card: No SD card", Format SD greyed out) and **needs formatting**, a card that answers but has no file system (device: the button reads **Format SD card (needed)** in red; WebUI: "SD card needs formatting (Format SD below)" and the button **Format SD card (needed)**); a failing card shows "SD card error". Refused while the advert files are kept on the SD card (Storage shows **· adverts, guardian on SD**): "Advert files are on the SD card: not formatting". The format runs in the background; other SD access (map tiles, file manager) fails meanwhile. On boards with their own SD slot the card state is not reported yet. A card without a usable file system (for example a GUID partition table from a Mac) shows **Format SD card (needed)** in red; formatting gives it a new partition table and FAT file system. |
 | **Reboot RP2040 (HW)** | (**SenseCap Indicator** only) Double-tap to reset the RP2040 coprocessor via the board reset line. |
 | **Reboot** | Restarts the ESP32 companion (confirm where prompted). |
 | **Shutdown** | (v0.9.15) Saves everything exactly like Reboot (and cancels if saving fails), then powers off like the MeshCore `poweroff` command (deep sleep, radio/GPS/display off). Tap again within 5 s to confirm. Start it again with the reset button or the power switch. Also in the WebUI next to Reboot. |
 | **Firmware update** | Opens **Mgmt → Update** (online updater, [Section 6.9](#69-firmware-updates)). |
-| **Update ESP32-C6** | (**Elecrow CrowPanel 7"** with hosted C6) Double-tap to flash the WiFi/BLE coprocessor from the embedded image on next boot. If C6 firmware is outdated, a red banner warns that **WiFi is blocked** until updated. |
+| **Update ESP32-C6** | (**Elecrow CrowPanel 7"** and **T-Display P4**) Double-tap to flash the WiFi/BLE coprocessor from the embedded image on next boot (about 1 minute; the device restarts twice). If C6 firmware is outdated, a red banner warns that **WiFi is blocked** until updated, and at start the device asks once: **Update ESP32-C6** with **Update** / **Later** (**Later** asks again at the next start). A C6 that is newer than MC-Term's is not touched. If the update is interrupted, the C6 keeps its previous firmware and the next start tries again (up to 3 times). |
 | **Coprocessor** | (Boards with a second chip) **Chip**; on CrowPanel 7 also **Host lib** / **Slave FW** / **Bundle** (the ESP-Hosted versions on both sides and of the embedded C6 image -- they must match); on the SenseCAP Indicator **Host**, **Link**, **Role**, **Status**, **Env** and **Sensors** of the RP2040 coprocessor. |
 
 On **CrowPanel 7**, identity save/load/view/set actions are disabled while C6 firmware is outdated (update C6 first).
@@ -1056,13 +1066,14 @@ Contact purge is on **Mgmt → Contacts**, not Global.
 
 > **In plain words:** Choose whether the device **creates its own WiFi** (Access Point — easiest, connect your phone straight to it) or **joins your home/hotspot WiFi** (Station). You need WiFi for the browser interface (WebUI), internet map tiles and NTP time. WiFi and Bluetooth are not used as the companion link at the same time on most devices.
 
-WiFi settings are stored in **saved profiles**. The main screen edits the **active** profile; use **Pick** to switch profiles (each profile has its own mode and credentials). See [§8.3 WiFi Profile Management](#83-wifi-profile-management).
+WiFi settings are stored in **saved profiles**. Changes go into an **editor** first and are written in one step, so adding or editing a network never drops the current connection: **Save** stores the profile, **Connect** stores it and switches to it, **Cancel** drops the changes. Use **Pick** to switch profiles (each profile has its own mode and credentials). See [§8.3 WiFi Profile Management](#83-wifi-profile-management).
 
 | Control | Description |
 |---------|-------------|
-| **Profile** | Active profile name. Tap **Pick** to open the profile list (each row shows **AP** or **STA**). Tap **Select** to activate a profile and apply its settings; tap **Del** to delete (with confirmation). |
-| **New Profile** | Tap **Add**, enter a name, and create a profile seeded from the current active settings. |
-| **Mode** | **Access Pt** or **Station**. Toggle applies to the active profile. |
+| **Profile** | Active profile name. Tap **Pick** to open the profile list (each row shows **AP** or **STA**). Tap **Select** to activate a profile and apply its settings; tap **Del** to delete (with confirmation); tap the **name** to edit that profile without switching to it. |
+| **New Profile** | Tap **Add** and enter a name: the editor opens with an empty Station profile (DHCP). Fill in the fields, then **Save** (keep the current connection) or **Connect** (switch to it). |
+| **Mode** | **Access Pt** or **Station**. Tapping it, or any field below, opens the editor for the active profile; nothing changes until **Save** or **Connect**. |
+| **Save / Connect / Cancel** | (Editor) Last row while editing: **Save** writes the profile, **Connect** writes it and switches the WiFi to it, **Cancel** drops the changes. |
 | **AP SSID** | (AP mode) Network name clients connect to. Default: device node name (sanitized). Empty stored value uses the node name at runtime. |
 | **AP Password** | (AP mode) WPA2 password (8–63 characters). Default when unset: BLE PIN as six digits plus `00` (e.g. PIN `123456` → `12345600`). |
 | **AP Clients** | (AP mode) Up to **3** devices may associate. DHCP is provided by the device at **192.168.4.1/24**. |
@@ -1084,7 +1095,7 @@ WiFi settings are stored in **saved profiles**. The main screen edits the **acti
 
 **Network check (every board with WiFi):** while connected in Station mode the device pings the WiFi router (gateway) once every 20 s in the background; there is no setting for it. The result is not shown on screen or in **Mgmt → Log**: it appears only in the USB serial log and, after 3 failed pings in a row, as an entry in the restart/event log that is kept over restarts and printed on the USB serial log at the next start.
 
-The WebUI **WiFi** page mirrors these fields (Mode, AP SSID/password, STA SSID/password, static IP options) with per-row **Save** buttons.
+The WebUI **WiFi** page mirrors these fields (Mode, AP SSID/password, STA SSID/password, static IP options) in the same profile editor (**Save** / **Save & connect** / **Cancel**); the **WebUI** row is saved with the page **Save**.
 
 ---
 
@@ -1118,11 +1129,11 @@ There is no “switch to WiFi” button on this page: tap the **WiFi** badge in 
 | Setting | Options | Description |
 |---------|---------|-------------|
 | Brightness | 0–100 % slider | Display backlight only; drag horizontally on the slider track (vertical scrolling on the page does not change the value, and a drag that starts on the slider never switches the page). Keyboard backlight is on **Light** (T-Deck). |
-| Disp. Timeout | Tap **Set** | Screen soft-off delay after inactivity (what the screen shows then: **Mgmt → Lock → Screen Saver**); cycles **Disabled → 15s → 30s → 1m → 2m → 5m → Disabled** (WebUI: **Screen Timeout s**, any value 0–3600). Any touch wakes the display. With Screen Saver **Disabled** the display panel itself sleeps too (less power); the wake repaints the whole screen. |
+| Disp. Timeout | Tap **Set** | Screen soft-off delay after inactivity (what the screen shows then: **Mgmt → Lock → Screen Saver**); cycles **Disabled → 15s → 30s → 1m → 2m → 5m → Disabled** (the WebUI offers the same choices; a stored value that is not one of them, e.g. from an older WebUI or a backup, shows in seconds, e.g. **90s**, on both, and the next tap continues with the next larger choice). Any touch wakes the display. With Screen Saver **Disabled** the display panel itself sleeps too (less power); the wake repaints the whole screen. |
 | Battery % | **Disabled** (default) / **Enabled** | Shows the battery in the status bar in **percent** instead of volts. Saved; the same setting as tapping the battery in the status bar. Also in the WebUI (**Mgmt → UI**). |
 | Quick Help | **Enabled** (default) / **Disabled** | Shows the **?** in the status bar that opens the help for the screen you are on. In the WebUI it switches the **?** in the top bar. The **?** in each Mgmt page header always stays. The same switch sits at the top of every help screen (device and WebUI), so you can turn it off right where you see it. |
 | Vibration | Enabled / Disabled | **LilyGo T-Display P4 only** (haptic motor board), device and WebUI. Toggling on plays a confirmation buzz. |
-| UI Zoom | ^ / v buttons | **100%, 133%, 167%, 200%**. 100% and 200% are exact pixel copies (200% doubles every pixel, so letters stay perfectly sharp). The two in-between steps use area-weighted scaling: every stroke of every letter gets the same width with softly shaded edges, instead of some strokes being 1 px and others 2 px wide. A value saved by older firmware (e.g. 121%) is rounded to the nearest step. If the device cannot allocate the screen buffer for the new size (low memory), it shows **UI zoom failed** and keeps the previous zoom. `-` if unsupported. |
+| UI Zoom | ^ / v buttons | **100%, 133%, 167%, 200%**. 100% and 200% are exact pixel copies (200% doubles every pixel, so letters stay perfectly sharp). The two in-between steps use area-weighted scaling: every stroke of every letter gets the same width with softly shaded edges, instead of some strokes being 1 px and others 2 px wide. A value saved by older firmware (e.g. 121%) is rounded to the nearest step. If the device cannot allocate the screen buffer for the new size (low memory), it shows **UI zoom failed** and keeps the previous zoom. Narrow screens (e.g. 200 % on a 320 px wide panel): a long row label is shortened (**RX D...**) so the value stays whole; on rows with an **Edit**/**Set** button the value is shown in the button instead when both do not fit (a tap still opens the editor). The status bar then moves the **BLE**/**WiFi** badges closer together and shortens the device name, or hides it when not even a few letters fit. `-` if unsupported. |
 | Rotation (deg) | **0 / 180** (SenseCAP: **0 / 90 / 180 / 270**) | Every board. **0 / 180** turns the screen upside down (e.g. to mount the device the other way round); the SenseCAP Indicator's square screen also turns by 90°: each tap turns the whole screen a further 90° **clockwise** (at 90° the top of the UI is on the right-hand edge) — mount the device any way round. Touch follows the rotation, and the setting is saved and restored at boot. Only the square 480×480 panel turns by 90°; the landscape boards turn by 180° only. Also on the WebUI's UI page. |
 | Color Scheme | **Dark** / **Light** | UI theme (background and text colours). |
 | Battery 100% | Tap **Set** | The battery voltage (in mV, **3500–4500**) that the status bar and battery percentage treat as a full charge — a display calibration, not a charger setting. |
@@ -1143,7 +1154,7 @@ There is no “switch to WiFi” button on this page: tap the **WiFi** badge in 
 | KB Language | **EN**, **BG phonetic** or **QWERTZ** (German / Austrian / Swiss layout: the keys printed Y and Z are swapped) for the T-Deck hardware keyboard **and** the on-screen keyboard of every touch device (shown on all boards, also in the WebUI). **Alt+W** (T-Deck) or the **language key next to Space** (on-screen keyboard; a swipe along the Space bar works as an extra shortcut) in any text field cycles through the three. See [Bulgarian phonetic keyboard](#bulgarian-phonetic-keyboard-t-deck). |
 | Display Blink | Momentarily raise display brightness when a new message arrives |
 | Blink Bright | Peak brightness during display blink (0–100 % slider) |
-| Disp Blink Dur | Display blink duration, 60 ms – 30 s; 1 s and longer keep the screen lit that long on a new message (WebUI: **Blink / wake ms**, 40–30000) |
+| Disp Blink Dur | Display blink duration, 60 ms – 30 s; 1 s and longer keep the screen lit that long on a new message (WebUI: 40–30000 ms) |
 
 ---
 
@@ -1160,7 +1171,7 @@ All lock options are under the **LOCK** section on this page (not on **Mgmt → 
 | **Lock Background** | **None** / **Picture** / **Channel** / **Sensors** | **None:** solid black lock screen. **Picture:** draw a PNG from **Picture PNG** behind the clock (1:1 from the top-left corner, not scaled). **Channel:** the latest messages of the **Lock Channel** under the clock. **Sensors:** the live sensor readings. |
 | **Lock Channel** | **Next** | (Background **Channel**) Which channel the lock screen shows; **Next** steps through your channels. |
 | **Lock Preview** | **Preview** | Shows the lock screen as it will look for 8 seconds. |
-| **Picture PNG** | Path (default `/MCTerm/lockscreen.png`) | Tap **Set** to edit the path (must be absolute, `.png` suffix). Limits (also in the Lock page help): **PNG only, max 512 KiB**, at most 480×480 on the T-Deck, CrowPanel 3.5 and SenseCAP, 1024×600 on the CrowPanel 7, 1232×568 on the T-Display P4; a larger picture is refused. The picture is drawn 1:1 from the top-left corner, not scaled — make it exactly the screen size (T-Deck 320×240, SenseCAP 480×480); a smaller one leaves black at the right/bottom, a larger one is cut off. Every standard PNG type works: grayscale, grayscale+alpha, RGB, RGBA, palette, 1–16 bit, interlaced. File must exist on SD or internal storage. A file copied there by hand shows only when **Lock Background** is **Picture** (the WebUI upload sets that for you). WebUI: **Upload Picture** on **Mgmt → Lock** (stored as `/MCTerm/lockscreen.png`, sets the background to Picture). |
+| **Picture PNG** | Path (default `/MCTerm/lockscreen.png`) | Tap **Set** to edit the path (must be absolute, `.png` suffix). Limits (also in the Lock page help): **PNG only, max 512 KiB**, at most 480×480 on the T-Deck, CrowPanel 3.5 and SenseCAP, 800×480 on the CrowPanel 5.0, 1024×600 on the CrowPanel 7, 1232×568 on the T-Display P4; a larger picture is refused. The picture is drawn 1:1 from the top-left corner, not scaled — make it exactly the screen size (T-Deck 320×240, SenseCAP 480×480); a smaller one leaves black at the right/bottom, a larger one is cut off. Every standard PNG type works: grayscale, grayscale+alpha, RGB, RGBA, palette, 1–16 bit, interlaced. File must exist on SD or internal storage. A file copied there by hand shows only when **Lock Background** is **Picture** (the WebUI upload sets that for you). WebUI: **Upload Picture** on **Mgmt → Lock** (stored as `/MCTerm/lockscreen.png`, sets the background to Picture). |
 | **Lock Text Color** | White, Blue, Green, Yellow, Orange, Red | Colour for the clock, **Locked** label, and unlock hints on the overlay. |
 | **Autolock Timer** | **5**–**3600** seconds | Tap **Set** and enter seconds (shown as `…s` on the row). Default **30** s if unset. |
 
@@ -1174,20 +1185,22 @@ All lock options are under the **LOCK** section on this page (not on **Mgmt → 
 |---------|-------------|
 | Navigation Btn | Show or hide on-screen D-pad and **ME** buttons on the Map tab |
 | Zoom Btn | Show or hide +/− zoom buttons on the Map tab |
-| Def. Follow Me | Whether the map follows your position when the Map tab opens; dragging stops following (WebUI: **Follow Me**) |
-| Default Zoom | **WebUI only** (Mgmt → Map): the zoom level (1–18) the Map tab opens with. |
-| ID Bytes | How many bytes of the node ID the map badges show: **Auto** (= your own Path Hash Mode) or fixed **1**, **2**, **3**. Fixed width keeps badges comparable; repeaters write their ID into a path at the size the sender chose. |
-| Badge Size | **Normal** or **Compact** (#183). Compact draws the map badges with a tiny 3×5-pixel hex font and 1-pixel padding, so a 1-byte badge is 11×9 pixels instead of about 18×11 and dense areas stay readable. The coloured border (hop count) and the fill (node type) stay. The same setting changes the WebUI map badges. |
+| Alt Info Bar | Show or hide the altitude bar at the top left of the map; the `T` key on the map toggles the same setting (WebUI: **Alt Info Bar**) |
+| Def. Follow Me | Whether the map follows your position when the Map tab opens; dragging stops following |
+| Default Zoom | The zoom level (1–18) the Map tab opens with; tap the value to type a number. The +/− buttons change and save the same value; the map keeps its centre (WebUI: **Default Zoom**). |
+| Device Names | **Enabled** (default): the map badges show the contact name, cut to 7 characters on the device and to 14 in the WebUI; a contact without a name keeps its node ID. **Disabled**: the badges show the node ID (hash). A tap on a badge shows the full name in both modes. The device map and the WebUI map share this setting; the WebUI map also has a **Names / IDs** switch ([§5.3.1](#531-webui-map-tab)). |
+| ID Bytes | With **Device Names** Disabled: how many bytes of the node ID the map badges show: **Auto** (= your own Path Hash Mode) or fixed **1**, **2**, **3**. Fixed width keeps badges comparable; repeaters write their ID into a path at the size the sender chose. |
+| Badge Size | **Normal** or **Compact** (#183). Compact draws the map badges with a tiny 3×5-pixel hex font and 1-pixel padding, so a 1-byte badge is 11×9 pixels instead of about 18×11 and dense areas stay readable. The coloured border (hop count) and the fill (node type) stay. A name badge (**Device Names** Enabled) keeps the normal font and only gets the 1-pixel padding. The same setting changes the WebUI map badges. |
 | Tiles Folder | Current SD tiles root; tap **Open** for the folder browser (**Use** / **Cancel**) |
 | Local Tiles | Read tiles from **Tiles Folder**; also required to **save** network downloads into that cache |
 | Network Tiles | Download missing tiles over WiFi when connected, from whichever source **Tile Source** selects |
 | Tile Source | Tap to cycle through five providers: **OSM** (OpenStreetMap, default), **OSM DE**, **Topo** (OpenTopoMap), **HOT** (Humanitarian), **CyclOSM**; the row shows the active host |
 | Custom | Enter your own HTTPS PNG template (e.g. `https://host/{z}/{x}/{y}.png`) instead of a preset (WebUI: **Tile Host** + **Custom Tile URL**) — both the device and the WebUI map load from this same source |
-| *WebUI only* | **Default Zoom** (1–18), **Alt Info Bar**, **Web map tiles** (use the device cache or the browser's own tile loading) |
+| *WebUI only* | **Web map tiles** (use the device cache or the browser's own tile loading) |
 
 **Map badge colours (Hop colours):** the fill shows the node type (orange = repeater, blue = room server, green = sensor, black = companion/user). The 1-pixel border shows how many hops the node's last advert travelled: green = direct, sky blue = 1, periwinkle = 2, violet = 3, pink = 4, orange = 5, red = 6 or more, grey = unknown. The WebUI map uses the same colours; the Map help (**?**) lists them too.
 
-**Altitude bar:** On the Map tab, press **`T`** (T-Deck keyboard) to toggle the altitude bar. The WebUI exposes the same as **Alt Info Bar** under **Mgmt → Map**.
+**Altitude bar:** On the Map tab, press **`T`** (T-Deck keyboard) to toggle the altitude bar. **Mgmt → Map → Alt Info Bar** (device and WebUI) switches it too.
 
 **Route overlay:** Same behaviour as on the Map tab — see [§4.6 Route overlay](#route-overlay-message-path). In the WebUI, open a message detail and use **Show Path On Map**; clear with **Clear Path** or **Alt+C** — see [§5.3.1](#531-webui-map-tab).
 
@@ -1208,7 +1221,7 @@ On boards without a buzzer, I2S audio or (T-Display P4) vibration motor, all row
 | New Channel | Enabled / Disabled (+ **Play**) | Channel message received |
 | Ack | Enabled / Disabled (+ **Play**) | Outgoing DM acknowledged |
 
-The **Play** button next to each toggle previews that sound immediately (even while **All Sounds** is off, it just reports "Sounds: Disabled" instead of playing). The WebUI enters quiet hours as two time-of-day pickers instead of HHMM digits, and has no preview buttons.
+The **Play** button next to each toggle previews that sound immediately (even while **All Sounds** is off, it just reports "Sounds: Disabled" instead of playing). The WebUI has the same **Play** buttons (the sound plays on the device; on boards with a speaker) and enters quiet hours as two time-of-day pickers instead of HHMM digits.
 
 ---
 
@@ -1223,14 +1236,15 @@ This page (device and WebUI) is shown on every board built with GPS support, eve
 | Setting | Description |
 |---------|-------------|
 | GPS function | Enable or disable the GPS module. Disabled = the receiver is powered down, also when the device starts with GPS disabled: Heltec V4 supply switched off, T-Display P4 L76K put in standby, T-Deck (and a u-blox module on a CrowPanel header) in u-blox backup mode; other modules on a header without an enable line keep their supply. Enabled again, it starts without a restart. |
+| GPS Interval | Seconds between GPS position updates (0–86400); 0 = no automatic updates (the default). Tap the value to type a number |
 | RX Pin / TX Pin | UART pins; tap **Edit** to change |
 | AutoBaud | Automatic baud detection; when enabled, **Baud** shows **Auto** |
 | Baud / Negotiated Baud | Manual baud rate when AutoBaud is off; with AutoBaud on, the speed the receiver was found at |
 | Defaults | **Reset** factory GPS pin and baud defaults |
 | Restart GPS | **Go** — restart the GPS driver without rebooting the device |
-| *WebUI only* | **GPS Interval s** (0–86400), **Repair receiver** (MIA-M10Q), UART / GNSS model / UBX counters |
+| *WebUI only* | **Repair receiver** (MIA-M10Q), UART / GNSS model / UBX counters |
 
-On the T-Deck and T-Display P4 the **MCU RX/TX Pin** rows are fixed (built-in receiver).
+On the T-Deck, T-Display P4 and Wio Tracker L2 the **MCU RX/TX Pin** rows are fixed (built-in receiver).
 
 **External GPS modules (e.g. GT-U7, NEO-6M/7M clones):** a module that only sends standard NMEA (no u-blox configuration answers) is used as a generic NMEA receiver. Connect it to the GPS pins, set the baud rate (or AutoBaud) and switch GPS on; the module is not configured like the built-in receiver, it just has to send NMEA (GGA/RMC).
 
@@ -1258,7 +1272,7 @@ On the T-Deck and T-Display P4 the **MCU RX/TX Pin** rows are fixed (built-in re
 
 **Status / diagnostics** (read-only, refreshes while the page is open):
 
-*Reading In view / Best / Systems:* many satellites in view but only a few (or none) heard, with `GPS 0`, points to a poor sky view or interference at the antenna (indoors, metal window); no satellites at all or `n/a` points to the receiver. The values come from a short sample every 5 minutes (every 20 seconds while this page is open); the receiver's normal output is unchanged between samples.
+*Reading In view / Best / Systems:* many satellites in view but only a few (or none) heard, with `GPS 0`, points to a poor sky view or interference at the antenna (indoors, metal window); no satellites at all or `n/a` points to the receiver. A satellite counts as heard only when the receiver also reports where it is in the sky (its elevation). Signals without it show as **not placed**. That is normal after power-on until the first fix (the receiver first has to find out where it is). If it stays that way for many minutes, the signals at this place are too weak for a fix: test again outdoors or at a window. The values come from a short sample every 5 minutes (every 20 seconds while this page is open); the receiver's normal output is unchanged between samples.
 
 
 | Field | Meaning |
@@ -1272,15 +1286,15 @@ On the T-Deck and T-Display P4 the **MCU RX/TX Pin** rows are fixed (built-in re
 | HDOP | Horizontal dilution of precision |
 | hAcc | UBX horizontal accuracy (metres) |
 | C/N0 | Average/best signal strength (dB-Hz) of the satellites heard in the last sample |
-| In view | Satellites the receiver lists as in view, and how many of them it actually hears (**heard**, signal above 0). `sampling` while the first sample runs, `n/a` if the receiver sends no satellite data, `-` when GPS is off |
-| Best | Strongest satellite and its system (GPS, GLO, BDS, GAL, QZS) in dB-Hz; **none heard** if no satellite is received |
+| In view | Satellites the receiver lists as in view, and how many of them it actually hears (**heard**: signal above 0 and a reported position in the sky). `sampling` while the first sample runs, `n/a` if the receiver sends no satellite data, `-` when GPS is off |
+| Best | Strongest satellite and its system (GPS, GLO, BDS, GAL, QZS) in dB-Hz; **none heard** if no satellite is received; **none, N not placed** if N signals are listed but none with a position in the sky |
 | Systems | Satellites heard per system, e.g. `GPS 0 GLO 2 BDS 2` |
 | Bytes | UART bytes received (count, then KB) |
 | Msgs | UBX or NMEA message count |
 | PVT | Age of last UBX NAV-PVT frame |
 | UBX | Compact fix summary (`t` type, `ok`, `u` used sats, `v` in view) |
 | Last byte / Link | Age since last UART byte (wrong wiring vs no satellites) |
-| Age | Age of last navigation fix |
+| Age | Device clock compared with the receiver's time (how far the clock is ahead); **no fix** while the receiver has no usable time |
 | Coords | Current node lat/lon when known |
 
 </details>
@@ -1320,6 +1334,9 @@ Each row has an **Edit** button; changes apply when you confirm in the editor (n
 | Power | dBm | −9 up to the board's maximum (commonly 22, up to 30 on some boards) | Legal limit varies by region and antenna; check local regulations |
 | Duty Cycle | % | 10–100 | Allowed share of airtime: type **10** for 10 % (stored as airtime factor 9.0, i.e. 100 / % − 1). WebUI: **Duty Cycle %** |
 | Airtime Fact | — | — | Read-only: the airtime factor derived from the duty cycle (silent time = TX time × factor) |
+| RX Delay | factor 0–10 | Delay before a received flood packet is processed; longer for weaker signals so the best-heard node forwards first, 0 = off |
+| RX Boost | Enabled / Disabled | Boosted receiver gain: hears weaker signals, uses more current. Shown only on radios that have it (SX126x, LR11x0), on the device and in the WebUI |
+| FEM RX Gain | Enabled / Disabled | Receive amplifier (LNA) of the external LoRa front end: hears weaker signals. Shown only on boards that can switch it, today the Heltec V4.3 (KCT8103L front end), on the device and in the WebUI; the V4.2 (GC1109) has no switch. Same setting as the app command `radio.fem.rxgain`. Not yet tried on a V4.3. |
 | Duty Live | % | — | Live TX duty cycle since boot (monitor for compliance) |
 | TX Budget | % | — | Remaining airtime budget of the duty cycle. **HOLDING** = sending pauses until the budget has refilled |
 
@@ -1332,8 +1349,6 @@ Each row has an **Edit** button; changes apply when you confirm in the editor (n
 | **AGC Reset** | 0–1020 s (steps of 4), 0 = Disabled | Periodically resets the radio's automatic gain control (AGC) at this interval |
 | **Flood TX Dly** | factor 0–2 | Random delay before re-sending flood packets; larger = fewer collisions, slower floods |
 | **Direct TX Dly** | factor 0–2 | The same for direct (routed) packets |
-
-The WebUI's Radio page additionally shows **RX Delay Base** and **RX Boosted Gain**, which are not on the device page.
 
 A device restart may be required for some changes to take full effect. All nodes on the same mesh **must use identical radio settings** to hear each other.
 
@@ -1356,7 +1371,7 @@ Advertisements are periodic broadcast packets that announce your node's presence
 | **Advert 0-Hop** / **Advert Flood** | Manual actions — send a one-shot advert now |
 | **Scan Rpts** | Opens **Neighbor RPTs**: sends a discover request to repeaters in **direct (0-hop)** range and collects the answers for **15 s**. Shows **Heard RPT** count, **State** (`Scanning…` / `Done`), RSSI/SNR bars, and **Add** for repeaters not yet in contacts. **Scan (15s)** runs it again, **Clear** empties the list. |
 
-The WebUI Advert page has the intervals as number fields (0–255 h), **Loc Policy** (= Advert Location), **Path Hash** and **Tracking** / **Track Dist m**.
+The WebUI Advert page has the intervals as number fields (0–255 h), **Advert Location**, **Path Hash Mode** and **F-Advert Tracking** / **Send tracking advert every**.
 
 Reducing advertisement frequency (longer intervals) decreases channel usage. Advertising more frequently increases how quickly new nodes discover you.
 
@@ -1374,6 +1389,7 @@ Reducing advertisement frequency (longer intervals) decreases channel usage. Adv
 | Auto Reset Path | With Auto Retry, clears the stored route before the last retry (it then floods) and after the final failure |
 | Direct Message Acks | **Enabled** (default) sends a second ACK copy for each DM you receive, which helps on lossy links; **Disabled** sends one. The same setting as the MeshCore app's *Multi ACKs*, device and WebUI. |
 | Mark Delivered Faster | **Enabled:** the first ACK counts, even one returning over a direct route via repeaters. **Disabled:** the device ignores those, so delivery shows later (the app decides while it is connected) |
+| Reply With Scope | **Enabled** (default): a reply to a channel message is sent with the region scope that message arrived with. **Disabled:** a reply uses the channel's scope like every other message. Channel messages only; see [Region scopes](#region-scopes-geo-filter) |
 | Replace HashCodes | **Enabled** / **Disabled** — show contact names instead of raw `[XX]` path-hash codes in transcripts (display only; default **Enabled**) |
 | Mark All Read | (v0.9.15) **Read** — marks every channel message and DM read at once (also in the WebUI message settings) |
 
@@ -1545,7 +1561,7 @@ See the [CHANGELOG](CHANGELOG.md) for when Airview features were added or change
 
 > **In plain words:** A list of the latest radio packets your device heard. Useful for checking that you receive anything at all.
 
-A scrollable log of the most recent 48 packets, received and sent. Each row displays:
+A scrollable log of the most recent 48 packets (16 on boards without PSRAM, e.g. the Heltec V3), received and sent. Each row displays:
 - Time of day `HH:MM` (`mm:ss` since boot while the clock is not set; WebUI: age)
 - SNR and RSSI values
 - Route type (Flood or Direct); your own sends are marked **[T]**, failed sends **[X]**, your own echo **ECHO**
@@ -1634,7 +1650,7 @@ Readings only appear if the hardware has that sensor. If two sensors report the 
 
 Manual add is useful for pre-loading a known public key before nodes are in range, e.g. one shared over another channel.
 
-The WebUI's Mgmt → Contacts page has **Manual add (auto-add off)** (the inverse of Auto Add), **Max Hops**, **Add types** as a bitmask (a single 0–31 number field), **Client Repeat** and both **Purge** buttons; manual add is **+ Add** on the Contacts tab. The WebUI page has no **Manual add contact** field and no **Purge** buttons; purging contacts is device-only.
+The WebUI's Mgmt → Contacts page has the same **Auto Add Contacts** switch, **AutoAdd Max Hops**, the same five **Add types** check boxes (USR, RPT, SRV, SNS, Overwrite oldest; tick them, then **Save**), **Client Repeat** and both **Purge** buttons (the browser asks first); manual add is **+ Add** on the Contacts tab.
 
 ---
 
@@ -1647,8 +1663,8 @@ The WebUI's Mgmt → Contacts page has **Manual add (auto-add off)** (the invers
 | Add channel | Create a new channel |
 | Join channel | Join by name/PSK |
 | Restore Public | Re-adds the default public channel if it is missing |
-| Scopes | Edit region-scope definitions used for geo-filtered channels. In the editor, **Scan** (WebUI: **Discover Regions**) asks the repeaters in direct radio range for their regions; add one as a scope with one tap (#193) |
-| Default Scope | The scope every channel set to **Def** uses (WebUI shows **None** for Def and has a **Clear** button) |
+| Scopes | Edit region-scope definitions used for geo-filtered channels. In the editor, **Scan** (WebUI: **Discover Regions**) asks the repeaters in direct radio range for their regions; add one as a scope with one tap (#193). **Del** next to a scope asks first and names how many channels use it (device and WebUI) |
+| Default Scope | The scope every channel set to **Def** uses (**None** when no default is set; the WebUI also has a **Clear** button) |
 | Per-channel Scope | **Def** = Default scope, a region name, or **Unscp** = Unscoped (see [Region scopes](#region-scopes-geo-filter)) |
 | Per-channel row | **Scope**, **Share**, **Del** — delete requires confirmation; Public channel can be re-added with **Public** |
 
@@ -1665,7 +1681,7 @@ The WebUI's Mgmt → Contacts page has **Manual add (auto-add off)** (the invers
 | **Date/Time** | Current local clock; tap **Set** to enter **local** date/time (`YYYY-MM-DD HH:MM:SS`). Shows `--` if unset. Manual set always wins until the next automatic sync from a higher-priority source. |
 | **Clock** | **24h** / **12h**: time format for every time shown on the device and in the WebUI (status bar, messages, lock screen, details, backup list, quiet hours on the device). 12h is written compactly: `1:05p`. Input fields keep their format (**Set** takes `YYYY-MM-DD HH:MM:SS`, quiet hours `HHMM`; the WebUI time pickers follow the browser). |
 | **Date Order** | **Y-M-D** / **D.M.Y** / **M/D/Y**: format of every date shown (device and WebUI, also the backup list). Backup folder names keep their fixed `DDMMYYYY-HHMMSS` form. |
-| **GPS Time** | Status: **No GPS**, **Disabled**, **No fix**, or **Fix**. Tap **Sync** for a one-shot GPS copy into the RTC; without a valid GPS time it keeps trying for 30 s (does not require GPS in a prio slot). Device only. |
+| **GPS Time** | Status: **No GPS**, **Disabled**, **No fix**, or **Fix**. Tap **Sync** for a one-shot GPS copy into the RTC; without a valid GPS time it keeps trying for 30 s (does not require GPS in a prio slot). A GPS time is valid only while the receiver sends date and time and its clock runs steadily; without a fix it is checked for 20 s first (longer after a receiver whose clock ran slow). Device only. |
 | **NTP TimeZone** | Short form (`CET`, `UTC+2`, `UTC-5`, `GMT`, `BST`) or full **POSIX TZ** string. MeshCoreTerm converts short forms automatically. |
 | **NTP Server** | Hostname; default `pool.ntp.org`. Tap **Set** to edit. Used when **NTP** appears in a sync priority slot. |
 | **NTP Sync every** | Cycle: **1h**, **6h**, **12h**, **24h** (default), **48h**, or **Once** (WebUI: **OneTime**). Controls how often the device starts a new NTP (SNTP) sync while **NTP** is in a prio slot and WiFi is up. **OneTime** = one successful NTP apply per boot (retries about every 60 s until success, then stops until reboot). Changing interval forces the next sync when due. |
@@ -1838,7 +1854,7 @@ A backup slot is a full snapshot: node identity (**including the private key**),
 | **Blink on Alarm** | Disabled by default. Blinks the physical keyboard backlight for as long as the alarm is actively sounding — independent of the Display blink above. |
 | **Blink Interval** | Same cycle as the Display section. |
 
-**WebUI:** Mgmt → Alarm mirrors every one of these settings, including the specific DM sender / channel / channel-sender picks (the same persisted lists). Instead of tap-to-cycle it uses per-row **Save** buttons.
+**WebUI:** Mgmt → Alarm mirrors every one of these settings, including the specific DM sender / channel / channel-sender picks (the same persisted lists). Instead of tap-to-cycle it uses selectors and the page **Save** button.
 
 **Good to know**
 
@@ -1858,13 +1874,14 @@ A backup slot is a full snapshot: node identity (**including the private key**),
 |-----|--------|--------------|
 | **Observer uplink** | Enabled / Disabled (default Disabled) | Master switch for all slots. WebUI: **Enabled** |
 | **IATA code** | 3 letters, required | Your nearest airport code (e.g. `VIE`); the analyzers group nodes by it |
-| **RX packets** | Enabled (default) / Disabled | Report every radio frame your node receives. WebUI: **Publish RX packets** |
+| **RX packets** | Enabled (default) / Disabled | Report every radio frame your node receives |
 | **TX packets** | Disabled / Enabled / Advert (default) | Also report your own transmissions: all of them, or only your adverts. WebUI: **Publish TX packets** (Disabled / All / Own adverts) |
 | **Status every** | 1, 2, 5 (default), 10, 15, 30, 60 min | Interval of the periodic status message (WebUI: number field 1–60) |
 | **Owner key** / **Owner email** | optional | Sent with the status message so the analyzer can link the node to its owner |
-| **Slot 1–3** | preset or **Custom** | Up to three brokers at once. Presets: **meshcore-analyzer.eu**, **LetsMesh EU / US**, **DutchMeshCore 1 / 2**, **MeshMapper**, **meshcore.ca 1 / 2**. Slots start Disabled. Below each slot its live **status** (device): connected (time, sent count), connecting, retry / paused in N s (with error code), no wifi, no time, low heap, bad config, or disabled |
+| **Slot 1–3** | preset or **Custom** | Up to three brokers at once. Presets: **meshcore-analyzer.eu**, **LetsMesh EU / US**, **DutchMeshCore 1 / 2**, **MeshMapper**, **meshcore.ca 1 / 2**. Slots start Disabled. Below each slot its live **status** (device): connected (time, sent count), connecting, retry / paused in N s (with error code; a failed connection is retried every 15 s), no wifi, no time, low heap, bad config, or disabled |
 | Custom: **URL** | `wss://host:443/mqtt`, `mqtts://…`, `ws://…`, `mqtt://…` | Your own broker |
-| Custom: **Auth** | JWT / Password / None | **JWT** = token signed with the node's own key (like the analyzers; needs **Audience** = the broker host); **Password** = **User** + **Password** |
+| Custom: **Auth** | JWT / Password / None | **JWT** = token signed with the node's own key (like the analyzers; needs **Audience** = the broker host); **Password** = **User** + **Password** (any characters incl. umlauts and symbols; at most 31 bytes user, 47 bytes password: Ä, € and the like count 2-3 bytes) |
+| Custom: **TLS verify** | Enabled / Disabled | **Enabled** (default): a `wss://` / `mqtts://` broker must present a certificate from a known authority. **Disabled**: any certificate is accepted (self-signed brokers); the link stays encrypted but the broker is not authenticated, so use it only on a network you trust. Preset brokers always verify |
 
 **Quick start:** set the **IATA code**, pick a preset in **Slot 1**, switch **Observer uplink** on. Step-by-step setup, custom brokers and troubleshooting: [6.12 MQTT Observer Uplink](#612-mqtt-observer-uplink-setup-step-by-step). The node appears on the analyzer within about a minute. The same page is in the WebUI (**Mgmt → MQTT**, section *Observer uplink*).
 
@@ -1984,7 +2001,7 @@ For channel and DM messages, QuickSend / QuickR1 / QuickR2 and room posts, a cou
 
 ### 4.9 Confirm Dialogs
 
-Destructive or irreversible actions always present a confirmation dialog before executing, showing a title and description of the action with **OK** and **Cancel** buttons.
+Destructive or irreversible actions ask before they run: most show a confirmation dialog with a title, a description and **OK** / **Cancel**; buttons that restart or switch off the device (e.g. **Power off**, **Update ESP32-C6**) instead ask for a second tap within 5 s (**Tap again …**).
 
 **Cancel** is on the left, **OK** on the right; a tap outside the box cancels. T-Deck: **Enter** or **Y** = OK, **N** = Cancel. Where a dialog opens from a tap (e.g. the status bar badges), the finger-up of that tap is ignored for 450 ms so it cannot answer the dialog by accident.
 
@@ -2057,7 +2074,7 @@ With a **security lock** (below) the long-press is replaced by the PIN or patter
 | **Pattern** | Tap the lock screen; 3×3 dots appear. Swipe through at least 4 dots (each once) in your order; the connecting lines are drawn as you go. Release to check. |
 
 - **Setting it up:** tap the **Security Lock** button, choose **PIN** or **Pattern**, enter the new code, then repeat it. To change or remove it you first enter the current code.
-- **Every restart starts locked** while a security lock is set; a reboot never opens the device.
+- **Every restart starts locked** while a security lock is set and **Autolock** is on; a reboot never opens the device then. With Autolock off the device never locks by itself, at a restart neither; **Lock Now** still asks for the code.
 - **Wrong tries:** a too-short entry is only a hint. After **5 wrong tries** the device waits **30 s**, then 1, 2, 5, 10 and 30 minutes for each further wrong try; the wait survives a restart. A right code resets the count.
 - **Forgotten code:** log in to the **WebUI** (admin PIN) → **Mgmt → Lock** → **Disable** (or set a new PIN / pattern there). A factory reset removes it as well.
 - **Stored securely:** only a salted, iterated SHA-256 hash is kept in the device's internal flash. The code itself is never stored, never shown, and not included in `prefs.txt`, the SD mirror or backups (a restored backup keeps the device's current lock).
@@ -2243,27 +2260,30 @@ The WebUI provides full access to device state and configuration:
 | **Contacts** | Search (name / pubkey / type), sort (**Last Heard**, **A-Z**, **Last Msg**, **Distance**, **Favs**), manual **+ Add** by pubkey, contact detail (GPS, telemetry, path, actions), repeater admin, room-server console |
 | **Msgs** | Three frames like the device: **Msgs** (channels), **DMs**, **Rooms** — use header **◀ ▶** arrows. Channel/DM threads with auto-read on open, per-row **Del** / **RPL** (received messages only) / **Q1** / **Q2**, a **T** (translate) button right of the sender name, composer with byte counter. **+ Add** panel for new channels (name + optional base64/hex/`psk:` key) |
 | **Map** | Interactive map; **Alt+S** search — [§5.3.1](#531-webui-map-tab). Layer switch, path overlay, **Clear Path** |
-| **Mgmt** | The device pages plus two browser-only pages. WebUI order: Global, WiFi, BLE, UI, Light, Lock, Map, Sound, GPS, Radio, Advert, Messages, Stats, Log, Sensors, Contacts, Channels, Date/Time, CLI, **Storage** (file manager, browser only), **Debug** (diagnostics, browser only), Alarm, **MQTT**, **Backup**. Every page header has a **?** with that page's help (the same texts as on the device). Most settings use per-row **Save** (not batch commit). Overview grid lists all pages |
+| **Mgmt** | The device pages plus two browser-only pages. WebUI order: Global, WiFi, BLE, UI, Light, Lock, Map, Sound, GPS, Radio, Advert, Messages, Stats, Log, Sensors, Contacts, Channels, Date/Time, CLI, **Storage** (file manager, browser only), **Debug** (diagnostics, browser only), Alarm, **MQTT**, **Backup**. Every page header has a **?** with that page's help (the same texts as on the device). Setting rows use the device's labels. Overview grid lists all pages |
+
+**Saving settings in the WebUI:** a settings page has one **Save** button in its header (it stays at the top while you scroll, also on phones). It is greyed out until a row differs from the value the device sent; a changed row gets an orange mark, and setting it back to the old value removes the mark again. **Save** stores every changed row of the page (the number in the button, e.g. **Save (3)**, says how many); a row that the device refuses stays marked and the message names it, the others are stored. Settings that the device changes meanwhile do not overwrite a row you changed. Leaving the page (other page, overview, tab bar) with unsaved rows asks **Discard unsaved changes?** (**Discard** / **Stay**). Buttons that act at once (Reboot, Format, Upload, Add, Delete, Connect, Tile Source, the Alarm pick lists, the WiFi profile editor) are unchanged. Questions before such actions open in the WebUI's own dialog.
 
 **WebUI vs device (Mgmt highlights):**
 
 | Page | WebUI notes |
 |------|-------------|
 | **Global** | Firmware `.bin` upload, identity import/export (file + hex), **Identities** list (Use / New / Copy / Del), **Firmware** / **FW Hash** / **Image** rows, primary storage switch with progress overlay |
-| **UI** | Brightness slider, **Screen Timeout s** (0–3600), **Quick Help (?)**, **Battery %**, **UI Zoom** (where the board supports it), **Rotation**, **Color Scheme**, **Battery 100%**, **USB Companion**, **Touch Calibration** (every touch board), **Vibration** (T-Display P4), **WebUI Zoom** |
+| **UI** | Brightness slider, **Disp. Timeout** (the device's choices Disabled / 15s / 30s / 1m / 2m / 5m; a different stored value is listed too, e.g. 90s), **Quick Help**, **Battery %**, **UI Zoom** (where the board supports it), **Rotation**, **Color Scheme**, **Battery 100%**, **USB Companion**, **Touch Calib.** (every touch board), **Vibration** (T-Display P4), **WebUI Zoom** |
 | **WiFi** | Extra reconnect/diagnostic rows (sleep inhibit, last event, disconnect reason) |
 | **GPS** | Simpler status block, but the same actions as the device — **Restart GPS**, **Repair receiver**, **Restore Defaults**, **Use Map Center**, **Clear Loc**. The detailed UART diagnostics (FixQ, HDOP, hAcc, C/N0, Bytes/Msgs/PVT, Last byte) are device-only. |
-| **Radio** | Also shows **RX Delay Base** and **RX Boosted Gain**, which have no row on the device |
-| **Advert** | Also shows **Tracking** / **Track Dist m** here (the device keeps those on the GPS page only) |
+| **Advert** | Also shows **F-Advert Tracking** / **Send tracking advert every** here (the device keeps those on the GPS page only) |
 | **Messages** | Same rows as the device |
-| **Sound** | Quiet hours use two time-of-day pickers instead of the device's HHMM digit entry; no **Play** preview buttons |
-| **Contacts (Mgmt 15)** | Auto Add, Max Hops, the Add-types bitmask, **Client Repeat**, **Purge Contacts** / **Purge w/o favs** (the browser asks first); manual add is **+ Add** on the Contacts tab |
-| **Channels** | Same Add/Join/Scopes (incl. **Discover Regions**)/Share/Del as the device; the per-channel scope offers **None** (= Def) and, when a Default Scope is set, **Unscoped**; **Share** copies the secret to your clipboard automatically |
-| **Sensors** | Same sections as the device (Live graphs, Status, Calibration, Telemetry permissions); click a Live row for a large graph |
+| **Stats** | Same rows as the device; the **>** next to **Noise Floor**, **Last RSSI** and **Last SNR** opens the same full-screen live graph (Link Margin, RSSI, SNR: 4 samples a second, the last 64; red line = noise floor or 0 dB). Tap anywhere to close it |
+| **Radio** | Device labels (Freq, BW, SF, CR, Power, Duty Cycle, RX Delay, CAD (LBT), Int. Thresh, AGC Reset, Flood TX Dly, Direct TX Dly) with the unit after the field; **RX Boost** only on radios that have it and **FEM RX Gain** only on the Heltec V4.3, as on the device |
+| **Sound** | **Quiet Start** / **Quiet End** use two time-of-day pickers instead of the device's HHMM digit entry; **Play** plays the sound on the device |
+| **Contacts (Mgmt 15)** | Auto Add Contacts, AutoAdd Max Hops, the five Add types, **Client Repeat**, **Purge Contacts** / **Purge w/o favs** (the browser asks first); manual add is **+ Add** on the Contacts tab |
+| **Channels** | Same Add/Join/Scopes (incl. **Discover Regions**)/Share/Del as the device; the per-channel scope button shows **Def**, the scope name or **Unscoped** like the device, and its picker offers **Default (…)**, the scopes and, when a Default Scope is set, **Unscoped**; **Share** copies the secret to your clipboard automatically |
+| **Sensors** | Same sections as the device (Live graphs, Status, Calibration, Telemetry permissions); click a Live row for a large graph; the offsets and the INA219 **Range** are saved with the page **Save** |
 | **Date/Time** | Same rows as the device: **Date/Time** (pick date and time, **Set**), **GPS Time** status and **Sync**, Clock, Date Order, NTP settings, **NTP Status** |
-| **Alarm** | Every device option, including the specific DM sender / channel / channel-sender picks, with per-row **Save** instead of tap-to-cycle |
+| **Alarm** | Every device option, including the specific DM sender / channel / channel-sender picks (a pick is stored at once), with the page **Save** instead of tap-to-cycle |
 | **CLI (18)** | The same local commands as the device page (help, stats, clear stats, scope default). Lines starting with **test …** or **debug …** run the device debug CLI (debug builds only) and show its full output, the same commands as on the USB serial port (**test help** lists them). There is no confirmation: commands that change settings, block the device or reboot it act at once |
-| **Storage (19)** | File manager: browse folders on internal flash or SD, view/edit a text file, delete, see capacity used (also correct for SD cards over 4 GB). A different feature from the device's **Backup** at the same index; the WebUI has its own **Backup** page (below) |
+| **Storage (19)** | File manager: browse folders on internal flash or SD, view/edit a text file, delete (a file or an empty folder), see capacity used (also correct for SD cards over 4 GB). A different feature from the device's **Backup** at the same index; the WebUI has its own **Backup** page (below) |
 | **Backup** | Same slot list and buttons as the device (New, Refresh, Restore, Delete, Repair, Multi) on the same backup engine. While a job runs (also one started on the device) the WebUI shows a progress overlay and the device refuses other changes from the WebUI until it is done. Restore first checks the free space, asks for confirmation, then the device reboots and the page reloads. SD-card boards only ("SD not available" otherwise) |
 | **MQTT** | Same rows as the device (section *Observer uplink*): IATA code, RX/TX packets, status interval, owner, three broker slots with presets or a custom broker, live slot status |
 | **Debug (20)** | Live diagnostics cards (CPU/heap, UI state, mesh JSON, memory breakdown). **Copy Debug Snapshot** in Help. Browser-only page, only in builds with the WebUI debug page enabled |
@@ -2283,6 +2303,7 @@ The browser **Map** tab uses Leaflet. The browser loads the tiles itself over it
 | Control | Action |
 |---------|--------|
 | **+** (top-right) | Open **map search** panel — filter by name, hash, or type; tap a result to centre the map and open that marker's popup. Same as **Alt+S** when the Map tab is active ([§5.3.2](#532-webui-keyboard-shortcuts)). |
+| **Names / IDs** (top-right, left of **+**) | Badge text of the markers: **Names** = contact name (up to 14 characters, a longer name ends with …; hover for full name · node ID · hops), **IDs** = node ID (hash). It is the same setting as **Mgmt → Map → Device Names**, saved on the device at once, so the device map follows; a change made on the device shows on the open map. On a phone the switch is hidden while the search panel is open. |
 | Layer buttons (Device / Dark / Light / Topo) | Basemap in this browser: **Device** = the tile source chosen in **Mgmt → Map** (as on the device), **Dark** / **Light** = Esri gray canvas, **Topo** = OpenTopoMap. Stored in the browser. With **Device cache: On** the map always shows the device's tiles (the cache holds only that source). **Alt+D** / **Alt+L** / **Alt+T** pick Dark / Light / Topo. The **Credit** note at the bottom right names the provider of the tiles you see. |
 | **Clear Path** (bottom-left) | Visible only while a path overlay is active — removes hop lines and shows **all** contacts again (zoom/pan unchanged). Leaving the Map tab also clears it, on the device and in the WebUI. |
 | Marker popup | Compact card: name; type, hop count, distance and age; node ID and coordinates; **Open Contact / Repeater Admin / Room Server**. When a path to the node is stored, the hop count (e.g. **4 hops ›**) is a link that shows that path on the map. Repeaters can be added to a manual path while **Build Path on Map** is active |
@@ -2450,7 +2471,7 @@ Joined channels are written to the same store as contacts. With **Primary Disk �
 
 #### The Public Channel
 
-A default **Public** channel exists that is pre-configured on all MeshCore nodes. It has a known public key, so any node on the same frequency can participate. If you deleted it, **Mgmt → Channels → Restore Public** adds it again.
+A default **Public** channel exists that is pre-configured on all MeshCore nodes. It has a known public key, so any node on the same frequency can participate. If you deleted it, **Mgmt → Channels → Restore Public** adds it again. A first start without any saved channels creates it; if you delete every channel yourself, none is re-created after a restart.
 
 #### Channel Management
 
@@ -2520,7 +2541,7 @@ The live GPS position is not stored: after a reboot the map starts from your man
 
 Each time you move at least that far from the last tracking anchor, the device issues a flood advert (rate-limited to about one attempt every 1.5 s). Other nodes can discover your updated position without waiting for the normal auto-advert schedule. An orange tracking icon in the status bar indicates tracking is enabled.
 
-On the WebUI, the same options appear under node settings as **Tracking** and **Track Dist m**.
+On the WebUI, the same options appear on the GPS and Advert pages as **F-Advert Tracking** and **Send tracking advert every**.
 
 #### Offline Mapping
 
@@ -2601,6 +2622,8 @@ The companion firmware can connect to external client applications (mobile apps,
 | **WiFi** | Connects to an existing WiFi access point (STA mode) or creates its own network (AP mode). Enables the WebUI and remote access. |
 | **USB** | The USB cable, when **USB Companion** is on (**Mgmt → UI**, device and WebUI). Disabled by default. See [USB Companion mode](#usb-companion-mode) below. |
 
+Headless (WebUI-only) boards are used through the WebUI ([Headless boards](#headless-webui-only-boards)). Those without a screen that have a user button start in Bluetooth, like other MeshCore devices (pairing PIN `123456` until you change it); a triple click on the button switches between Bluetooth and WiFi with the WebUI. The Heltec V4 with OLED starts in Bluetooth. The Heltec V3, ThinkNode M9 and XIAO ESP32S3 (without the Wio board) have no Bluetooth and start in WiFi.
+
 Only one primary transport (BLE or WiFi) is active at a time. Switch by tapping the **WiFi** or **BLE** badge in the status bar (asks first), or with **Use BLE** on **Mgmt → BLE**. The switch happens at once, without a reboot, on every board (the T-Display P4 and CrowPanel 7 restart their WiFi/BLE co-processor in the background). **BLE + WiFi → Turn off** (Mgmt → BLE) turns both off.
 
 #### USB Companion mode
@@ -2619,6 +2642,22 @@ meshcore-cli -s /dev/ttyACM0        # macOS: /dev/cu.usbmodem…, Windows: COMx
 - **Connected state:** the device treats the USB app as connected from its first command until the cable is unplugged. On the SenseCAP Indicator, whose USB port goes through a USB-serial chip, an unplug cannot be detected, so it stays connected until the next reboot.
 - **Flashing:** firmware updates over USB (web flasher, esptool) work whether the mode is on or off.
 
+#### Settings from the MeshCore phone app (app CLI)
+
+The original MeshCore app has a command line (MeshCore 1.18 companion CLI) that also works on MC-Term. The commands change the same settings as the device and the WebUI, so all three always show the same value:
+
+| App command | On MC-Term |
+|---|---|
+| `get/set name`, `board`, `ver`, `reboot`, `poweroff` | As in MeshCore; reboot and power off save everything first. |
+| `set pin <6 digits>` | The Bluetooth PIN (**Mgmt → BLE**); like there, it takes effect after a reboot. Anything but 6 digits is refused. |
+| `get/set tz.offset <-12..14>` | Sets **NTP TimeZone** (**Mgmt → Date/Time**, WebUI) to `UTC+N`. `get` shows the offset in force now, summer time included (for example `1` for `CET` in winter). |
+| `set wifi.ssid <name>` and `set wifi.pwd <password>` (either order) | Saves a WiFi profile named after the network (or updates the saved profile with that network) and makes it the one `set wifi.enabled 1` connects to. The running connection stays as it is until then. A password without a network name goes to the network of the active profile. |
+| `set wifi.enabled 1` / `0` | Selects the profile from `set wifi.ssid` / `set wifi.pwd` and switches to **WiFi** (already in WiFi: reconnects with that profile), or switches back to **Bluetooth**, about a second after the reply (the link the app used closes). Without a new network it uses the active profile. |
+| `set wifi.clear` | Deletes the active WiFi profile (no question asked, as in MeshCore) and switches to **Bluetooth**. |
+| `get wifi.ssid / wifi.pwd / wifi.enabled / wifi.status / wifi.ip` | The active profile's network and password (in plain text, as in MeshCore), whether WiFi is the transport, its connection and IP address. |
+| Radio commands (`get/set radio`, `tx`, `af`, `dutycycle`, `rxdelay`, `txdelay`, `direct.txdelay`, `cad`, `int.thresh`, `agc.reset.interval`, `multi.acks`, `path.hash.mode`, `radio.rxgain`) | As in MeshCore, on the same settings as **Mgmt → Radio** (`multi.acks` = **Mgmt → Messages → Direct Message Acks**, `path.hash.mode` = **Mgmt → Advert → Path Hash Mode**, `radio.rxgain` = **RX Boost**). `set radio` takes effect after a reboot, as the app says. |
+| `get/set radio.fem.rxgain` (Heltec V4) | **FEM RX Gain** on **Mgmt → Radio**. As in MeshCore, only the V4.3 (KCT8103L front end) can switch its receive amplifier; a V4.2 answers **unsupported**. |
+
 **Access Point vs Station:** Each saved WiFi profile stores whether it uses **AP** or **STA** mode plus the credentials for that mode. Switching profiles is the recommended way to move between a field hotspot, home router, and office WLAN (see [§8.3](#83-wifi-profile-management)). New devices default to **AP** when no Station SSID is configured.
 
 **Access Point mode:** The device creates its own WiFi network (SSID/password from the active profile), assigns clients an address via DHCP (**192.168.4.1/24** on the device), and allows up to **three** associated clients. The WebUI is reachable at **`http://192.168.4.1`** when WebUI is enabled.
@@ -2630,10 +2669,10 @@ meshcore-cli -s /dev/ttyACM0        # macOS: /dev/cu.usbmodem…, Windows: COMx
 Firmware updates can be performed:
 
 1. **Via the web flasher** — connect the device via USB and use [https://flasher.meshcore.io](https://flasher.meshcore.io) as described in [Section 2.2](#22-flashing-firmware). Settings are preserved unless a full erase is performed.
-2. **Online update** — **Mgmt → Update** on the device and in the WebUI (every board with a release file: T-Deck, Heltec V4, SenseCAP Indicator, CrowPanel 3.5 and 7, T-Display P4). Details below. The T-Display P4 also offers **Update ESP32-C6** for its coprocessor.
+2. **Online update** — **Mgmt → Update** on the device and in the WebUI (every board with a release file: T-Deck, Heltec V4, SenseCAP Indicator, CrowPanel 3.5, 5.0 and 7, T-Display P4, Wio Tracker L2 Pro). Details below. The T-Display P4 and the CrowPanel 7 also offer **Update ESP32-C6** for their coprocessor.
 3. **WebUI .bin upload** — **Mgmt → Global → FW upgrade** in the WebUI (every board): upload the `.bin` built for this board (the file without `-merged`). The device reads the written image back and compares it with the file before it restarts into it ("Written image differs from the file - nothing installed" otherwise: the old firmware stays), then reboots. If the connection drops during the upload, the upload is cancelled and the old firmware keeps running; simply upload again.
 
-**SenseCap Indicator:** the online update and the WebUI .bin upload update the ESP32 only. After any companion update, flash the matching **RP2040** `.uf2` from Releases as described in [SenseCap Indicator — RP2040 coprocessor](#sensecap-indicator--rp2040-coprocessor-uf2).
+**SenseCap Indicator:** the WebUI .bin upload and the web flasher update the ESP32 only. The **RP2040** part is updated online on **Mgmt → Update** (below); an RP2040 image older than v0.9.16 needs the `.uf2` from Releases once over USB first, as described in [SenseCap Indicator — RP2040 coprocessor](#sensecap-indicator--rp2040-coprocessor-uf2).
 
 #### Online update (Mgmt → Update)
 
@@ -2646,9 +2685,17 @@ The device asks GitHub (`github.com/dabeani/meshcoreterm`) for the latest **stab
 | **Status / Last check** | Progress or the last result in plain words (for example "Up to date", "v0.9.16 available", "Checksum mismatch: download damaged, nothing installed"). |
 | **Install update** | Asks first. Saves all data (same as Reboot), downloads the image into the second firmware slot while a progress screen is shown, checks the size and the SHA-256 checksum GitHub publishes for the file, saves again, switches to the new image and restarts. If anything fails, the running firmware stays and nothing is switched. A red **Cancel** button on the progress screen (tap it; on the T-Deck **Enter** or the trackball click also work; the WebUI has one too) stops the download: nothing is installed, the old firmware keeps running and the status says "Cancelled". Once the new image is being switched it can no longer be cancelled (the screen says so). |
 | **Remind me later / Skip this version** | Later: no reminder until the next check. Skip: no reminder for this version (Unskip undoes it); Install still works. |
+| **RP2040 part** | (**SenseCAP Indicator** only) The state of the second chip: **build …, up to date**, **update ready, use Install**, **its update follows the firmware update**, **needs one update over USB (.uf2 file); later ones install online**, **update needed, check for updates**, **update needed, no file online for this version (USB: .uf2 file)**, **update running** or **not connected**. |
 | **Release notes** | The first lines of the release text. |
 
-Settings, contacts, channels and the identity are kept. Before restarting into the new image, the device reads it back from flash and compares it with the downloaded file. A new firmware that crashes, restarts or loses power within its first minute is replaced by the previous one at the next start (bootloader rollback); on the T-Deck and CrowPanel 3.5 opening the USB serial port restarts the device, so wait a minute after an update before connecting a serial monitor. Needs about 40 KB of free internal memory; otherwise the page says how much is free. **SenseCAP Indicator:** when the release also has an RP2040 `.uf2`, the page says so; flash it over USB. In Auto mode the ESP32 part is installed by itself and the RP2040 note stays on the page afterwards. The WebUI `.bin` upload stays available.
+Settings, contacts, channels and the identity are kept. Before restarting into the new image, the device reads it back from flash and compares it with the downloaded file. A new firmware that crashes, restarts or loses power within its first minute is replaced by the previous one at the next start (bootloader rollback); on the T-Deck and CrowPanel 3.5 opening the USB serial port restarts the device, so wait a minute after an update before connecting a serial monitor. Needs about 40 KB of free internal memory; otherwise the page says how much is free. The WebUI `.bin` upload stays available.
+
+**SenseCAP Indicator — RP2040 part:** every firmware version knows which RP2040 image it needs. When the RP2040 runs an older one, **Install update** (with no newer firmware waiting) installs it: the device downloads `rp2040_indicator_<version>.uf2` from the release of the running firmware version, checks the SHA-256 checksum GitHub publishes for it, saves your data and sends the image to the RP2040. The RP2040 checks what it received, installs it at its own restart and links again; the ESP32 does not restart. The same progress screen is shown; **Cancel** works until the whole image is sent. Meanwhile the SD card, the sensors and the buzzer of the RP2040 pause, for about 20 seconds. If anything fails before the RP2040 installs, it keeps its image and the status says why.
+
+- After an **online firmware update** the RP2040 update follows by itself a minute or two after the restart (also with **Updates = Off**).
+- After a WebUI `.bin` upload or a USB flash: **Notify** shows a prompt after the next check (the WebUI a bar with **Install / Later / Details**), **Auto** installs it under the same rules as a release, **Off** waits for **Check** and **Install**.
+- It starts by itself only once per firmware version; after a failed or cancelled update use **Install**.
+- An RP2040 image older than v0.9.16 has no receiver for this: the page says **needs one update over USB (.uf2 file)**. Install the `.uf2` once as described in [SenseCap Indicator — RP2040 coprocessor](#sensecap-indicator--rp2040-coprocessor-uf2).
 
 After any firmware update, verify that your radio settings (frequency, bandwidth, etc.) are still correct before transmitting.
 
@@ -2683,11 +2730,11 @@ Devices with onboard audio hardware (buzzer or speaker) can play notification so
 - **All Sounds** — master enable for notification audio
 - **When Connected** — whether event sounds also play while a phone or computer is connected (default Disabled = silent)
 - **Quiet Start / Quiet End** — a daily silent window
-- **Boot Sound**, **New DM**, **New Channel**, **Ack** — per-event tones (each has a **Play** preview on device)
+- **Boot Sound**, **New DM**, **New Channel**, **Ack** — per-event tones (each has a **Play** preview, on the device and in the WebUI)
 
 **Volume** can be set to Low, Med or High. Disabling individual notification sounds does not affect the other sounds. The remote siren is on **Mgmt → Alarm**.
 
-> **Audio hardware:** T-Deck speaker, CrowPanel 7 I2S speaker, CrowPanel 3.5 buzzer, SenseCAP buzzer (via the RP2040), Heltec V4 buzzer, T-Display P4 ES8311 speaker (plus vibration for event feedback).
+> **Audio hardware:** T-Deck speaker, CrowPanel 7 I2S speaker, CrowPanel 3.5 buzzer, SenseCAP buzzer (via the RP2040), Heltec V4 buzzer (only with the plug-in buzzer module on GPIO6; without it the Sound settings stay but nothing is heard), T-Display P4 ES8311 speaker (plus vibration for event feedback). The CrowPanel Advance 5.0 has no sound output with the radio in use.
 
 ### 6.12 MQTT Observer Uplink: setup step by step
 
@@ -2712,7 +2759,7 @@ Slots 2 and 3 work the same way. Each encrypted broker connection needs about 15
 
 **Your own broker (Custom)**
 
-1. Pick **Custom** in a slot. Rows **URL**, **Auth**, **Audience**, **User** and **Password** appear.
+1. Pick **Custom** in a slot. Rows **URL**, **Auth**, **Audience**, **User**, **Password** and **TLS verify** appear.
 2. **URL**: `wss://host:443/mqtt` (WebSocket over TLS), `mqtts://host:8883`, or unencrypted `ws://…` / `mqtt://host:1883`.
 3. **Auth**: **Password** (enter **User** and **Password**), **None** (open brokers), or **JWT** (the token the analyzers use; set **Audience** to the broker's host name).
 4. The node publishes to `meshcore/<IATA>/<node public key>/packets` (received frames) and `meshcore/<IATA>/<node public key>/status` (periodic status; also the last-will message when the connection drops).
@@ -2748,9 +2795,12 @@ Slots 2 and 3 work the same way. Each encrypted broker connection needs about 15
 | LilyGO T-Deck (OG) | ESP32-S3 | 320×240 TFT | — | — | ✓ | ✓ | ✓ |
 | Seeed SenseCap Indicator | ESP32-S3 + RP2040 | 480×480 TFT | — | Buzzer (via RP2040) | ✓ (via RP2040) | ✓ | ✓ |
 | Elecrow CrowPanel 3.5" | ESP32-S3 | 480×320 TFT | optional header | Buzzer | ✓ | ✓ | ✓ |
+| Elecrow CrowPanel Advance 5.0" (untested preview) | ESP32-S3 | 800×480 TFT | — | — | — | ✓ | ✓ |
 | Elecrow CrowPanel Advanced 7" | ESP32-P4 | 1024×600 IPS | optional | I2S speaker | ✓ | ✓ (via C6)| ✓ (via C6)|
-| Heltec V4 with TFT display | ESP32-S3 | 320×240 TFT | optional L76K | Buzzer | — | ✓ | ✓ |
+| Heltec V4 with TFT display | ESP32-S3 | 320×240 TFT | optional L76K | optional buzzer module | — | ✓ | ✓ |
 | LilyGO T-Display P4 (preview) | ESP32-P4 | 568×1232 AMOLED | ✓ (L76K) | ES8311 speaker + vibration | ✓ | ✓ (via C6) | ✓ (via C6) |
+| Seeed Wio Tracker L2 Pro | ESP32-S3 | 320×240 TFT | ✓ (L76K) | ES8311 speaker | ✓ | ✓ | ✓ |
+| Headless boards (WebUI only, experimental; list in [Section 7.2](#headless-webui-only-boards)) | ESP32-S3 (Station G3: ESP32) | — (not driven) | board-dependent | board-dependent | — | — | ✓ |
 
 ---
 
@@ -2776,8 +2826,8 @@ Slots 2 and 3 work the same way. Each encrypted broker connection needs about 15
 - Button on the top edge: click = screen off/on, read in its own background task so a press is not missed while the screen is busy (same as the Heltec V4 button)
 - No built-in GPS; GPS features unavailable
 - Rotation 0/90/180/270° (**Mgmt → UI → Rotation**)
-- Online update / WebUI .bin upload update the ESP32 only; flash the RP2040 `.uf2` separately over USB
-- Dual-MCU architecture (ESP32-S3 + RP2040): ESP32 runs the companion; RP2040 owns the onboard microSD, sensors, buzzer, and battery measurement — flash **both** on every release ([§2.2 RP2040 UF2](#sensecap-indicator--rp2040-coprocessor-uf2))
+- The online update (**Mgmt → Update**) updates the ESP32 and then the RP2040; the WebUI .bin upload updates the ESP32 only. An RP2040 image older than v0.9.16 needs its `.uf2` once over USB
+- Dual-MCU architecture (ESP32-S3 + RP2040): ESP32 runs the companion; RP2040 owns the onboard microSD, sensors, buzzer, and battery measurement — both need the images of the same release ([§2.2 RP2040 UF2](#sensecap-indicator--rp2040-coprocessor-uf2))
 - Map tiles and primary data can use the RP2040-attached SD when **Mgmt → Global → Primary Disk** is set to **SD Card**; network download remains available when SD is empty
 
 #### Elecrow CrowPanel 3.5"
@@ -2786,6 +2836,16 @@ Slots 2 and 3 work the same way. Each encrypted broker connection needs about 15
 - SD card slot available for map tiles
 - Buzzer for sounds and the alarm
 - No built-in GPS; an external receiver can be connected to the GPS header (RX 18 / TX 17)
+
+#### Elecrow CrowPanel Advance 5.0" (untested preview)
+
+- **Untested preview:** this build was written from Elecrow's schematic and example code and compiles, but it has not run on a real board yet. Display, touch, backlight and radio still need their first check on hardware; please report what you see.
+- For hardware **V1.2 / V1.3** only (the version is printed on the back). V1.0 and V1.1 control the display differently and are not supported.
+- 800×480 capacitive touchscreen. The UI starts at **UI Zoom 200%**; **Mgmt → UI** changes the zoom and offers **Rotation** 0° / 180°
+- Needs Elecrow's **SX1262 LoRa module** in the wireless slot and the DIP switch on the back set to the wireless module ([Elecrow wiki](https://www.elecrow.com/pub/wiki/CrowPanel_Advance_5.0-HMI_ESP32_AI_Display.html)). The switch connects the same pins either to the radio or to the SD slot, speaker, microphone and UART socket, and only the switch can change that
+- So with the radio in use there is **no SD card** (settings, contacts and saved map tiles are kept on the internal flash; network tiles work; no backups to a card), **no sound** (the Sound rows show `-`) and **no GPS socket** (**Mgmt → GPS** is not shown)
+- No battery reading
+- Flash over the board's USB-C socket; the online update (**Mgmt → Update**) is available
 
 #### Elecrow CrowPanel Advanced 7" (ESP32-P4)
 
@@ -2804,12 +2864,52 @@ Slots 2 and 3 work the same way. Each encrypted broker connection needs about 15
 - Button: a click switches the screen off and on, exactly as on the SenseCap Indicator
 - The default **Power** is 22 (the radio chip's setting in front of the PA amplifier, as in the base MeshCore Heltec V4 firmware)
 
+#### Seeed Wio Tracker L2 Pro
+
+- 3.2" 320×240 touch TFT (NV3031B, GT911 touch), same screen layout as the T-Deck and the Heltec V4
+- ES8311 speaker for sounds and the alarm; L76K GPS (GPS off in the settings powers the receiver down); microSD card (map tiles, backups, SD as Primary Disk; Format SD works on the device)
+- Battery voltage from the board's own ADC; USB power is detected
+- Buttons: the side WAKE button and the User/Boot button below the screen both work like the SenseCap Indicator's button (a click switches the screen off and on)
+- SD card: a card with a GUID partition map (for example erased on a Mac) is recognised and shows **Format SD card (needed)** on Mgmt → Global
+- State at v0.9.16: running on a real board with display, touch, both buttons, WiFi, BLE, LoRa, the battery reading, sound, GPS time and the GPS satellite rows checked; a GPS position was obtained indoors at a window (3.5 minutes after the start, then kept); open sky is not checked yet.
+
+#### Small OLED boards (ui-mini)
+
+Boards with a 128x64 OLED and one button (first: DFRobot FireBeetle 2 ESP32-C6 with an SX1276 module) run the baseline MeshCore companion with the compact **ui-mini** screens instead of MC-Term (no PSRAM on these boards). The Home pages are the standard ones (name, unread count, IP, Bluetooth PIN, radio, advert). A received message opens the **message list**: a status bar on top (number of new messages, link state `app` / `wifi` / `bt`, time once the clock is set), then up to three messages, newest first, each with sender, hops in brackets or `(D)` for direct, age and the first line of the text. **Click** = next message (marks it read; after the last one back to Home), **double click** = open the selected message word-wrapped / close it, **long press** = mark all read and go Home. The list keeps the last 16 messages in memory; a restart clears it. Pair the app over Bluetooth (PIN 123456) and set WiFi with `set wifi.ssid` / `set wifi.pwd` in the app CLI, then reboot; the app then connects over WiFi on port 5000.
+
+#### Headless (WebUI-only) boards
+
+> **In plain words:** a headless build has no screen and no touch (the Heltec V3 / V4 show messages on their small OLED). The device is a LoRa node on your WiFi, and you set it up and use it through the WebUI in a browser (Section 5). Boards without a screen that have a user button start in Bluetooth for the MeshCore phone app, like other MeshCore devices; a triple click on the button switches to WiFi and the WebUI. Everything the WebUI offers on the other boards is there: contacts, channels, direct messages, rooms, repeater administration, map (markers; tiles only where the board stores them), sensors, pager alarm, backup, settings. Experimental: release files exist for the Heltec V3 and the XIAO ESP32S3 WIO; the other boards listed below are in preparation and have no release file yet.
+
+Boards: Heltec V3, Heltec V4 with the onboard OLED (the TFT V4 runs the normal touch build), Heltec V4 R8, Heltec E213, Heltec E290, Heltec T190, Heltec RC32, LilyGO T-Beam 1W, LilyGO T-Beam S3 Supreme, Meshnology W12, Station G2, Station G3 (ESP32), ThinkNode M9, Seeed XIAO ESP32S3, Seeed XIAO ESP32S3 WIO.
+
+**First start:**
+
+1. Flash the headless image over USB with the web flasher ([Section 2.2](#22-flashing-firmware)); there is no on-screen setup.
+2. A board without a screen that has a user button (list under **Bluetooth by button** below) starts in **Bluetooth**: pair the MeshCore phone app with the PIN `123456`. For the WebUI, **triple-click** the button: the board switches to WiFi and stays there over restarts until the next triple click. The Heltec V3, ThinkNode M9 and XIAO ESP32S3 (without the Wio board) start in WiFi.
+3. In **WiFi** the **WebUI is switched on**. Without a saved network the device opens its own **access point**: network name = the device name (a default name is set on the first start), password = the six-digit PIN followed by `00`. A board without any screen starts with the PIN `123456` (password `12345600`). The Heltec V3 and V4 pick a random PIN on the first start and show the hotspot name and its password on the OLED.
+4. Connect a phone or laptop to that network and open **`http://192.168.4.1`**. Sign in with user `admin` and the PIN. On a board without a screen, change the PIN on **Mgmt → BLE → Custom PIN** after the first sign-in: until then the start PIN `123456` pairs over Bluetooth and opens the hotspot and the WebUI for anyone nearby.
+5. On **Mgmt → WiFi**, add a profile for your own network (Station mode) and select it; from then on the device joins your WiFi and is reachable at `http://<devicename>.local` or its IP. Give the node a name on **Mgmt → Global**.
+
+**What is different from a board with a screen:**
+
+- **Bluetooth by button:** on a board without a screen that has a user button (Heltec V4 R8, E213, E290, T190, RC32, LilyGO T-Beam 1W, T-Beam S3 Supreme, Meshnology W12, Station G2, Station G3, XIAO ESP32S3 WIO) the board starts in Bluetooth; a **triple click** on the button switches to WiFi with the WebUI, and a triple click again switches back. In Bluetooth mode WiFi and the WebUI are off and the board advertises for the MeshCore phone app under the name `MeshCore-<device name>`; the pairing PIN is the device PIN (start PIN `123456`, see First start). Pairing with the app is not checked on these boards yet. The choice is kept over a restart. There is no screen to confirm on, so the switch happens at once. On the XIAO ESP32S3 WIO the status LED flashes briefly every 2 seconds while Bluetooth is active and stays dark in WiFi mode. If WiFi cannot be started at all, these boards fall back to Bluetooth, as boards with a screen do.
+- **No Bluetooth** on the Heltec V3 (not enough memory next to WiFi), the ThinkNode M9 and the XIAO ESP32S3 without the Wio board (no button to switch back): the MeshCore phone app connects over WiFi (or USB with **USB Companion**); a saved "BLE" transport preference is treated as WiFi. If the station network cannot be brought up at all, the device opens its access point instead of falling back to Bluetooth.
+- **No display, no touch:** the display timeout, lock screen and screen-related settings have no visible effect. Heard contacts are saved to flash as on a board with a screen (without waiting for a screen timeout). Sounds exist only where the board has a buzzer.
+- **Heltec V3 and V4: messages on the onboard OLED.** The OLED lists the newest messages first (channels and direct messages together, three at a time with sender or channel and age); the top bar shows the number of new messages, the link (`app`, `ble`, `wifi` or `--`) and the time. **First start:** until an app has connected once, the device has joined your WiFi network or a browser has signed in to the WebUI, the OLED stays on and shows the node name plus how to connect: in Bluetooth mode the **BLE PIN** in large digits, in WiFi mode the hotspot name, its password and `http://192.168.4.1` (or the WebUI address once the device is on your network). The same screen appears whenever there are no messages. The button (PRG): **click** = next message (the one shown counts as read), **double click** = open or close the message in full, **long press** = mark all messages read, **triple click** (Heltec V4 only) = switch between Bluetooth and WiFi; the OLED asks first, a click confirms and the device switches over. After that the OLED switches off 15 s after the last press and comes back with a click or a new message. **Heltec V4** starts in Bluetooth (no WiFi and no WebUI until you switch); **Heltec V3** has no Bluetooth (not enough memory next to WiFi) and starts in WiFi.
+- **XIAO ESP32S3 WIO on the XIAO expansion board: messages on its OLED.** The XIAO WIO image looks for the expansion board's 0.96" OLED when it starts and every 30 seconds, so plugging the board in or out needs no restart. With the display it works like the Heltec OLED above: same screens, same button (the Wio board's user button) with click, double click, long press and triple click (the OLED asks first, a click confirms). The first press only wakes a dark display. The expansion board's own button (D1) turns the display on or off; switched on, it goes dark again 15 s after the last press like before. Without the display the button works as before: a triple click switches between Bluetooth and WiFi at once, and the status LED flashes while Bluetooth is on. The expansion board's SD card, clock and buzzer are not used yet.
+- **Updates:** the online updater (**Mgmt → Update**) is hidden on these boards: the Heltec V3 has no PSRAM for it, the others are not set up for it yet. Update with the WebUI **FW upgrade** upload (**Mgmt → Global**) or over USB.
+- **XIAO ESP32S3 and XIAO ESP32S3 WIO: larger storage.** Their images keep contacts, advert files and backups in a 1.4 MB storage area (it was 320 KB), so all 350 contacts fit (checked on the XIAO ESP32S3 WIO: 350 contacts saved and loaded after a restart, about 1 MB still free). The new layout comes with the first installation of the `-merged.bin` file with the full erase; a board that only gets the update file keeps its old, smaller storage area.
+- **Heltec V3 (no PSRAM):** reduced limits: 100 contacts, 32 queued outgoing messages; no map tiles on the device, no MQTT observer uplink (**Mgmt → MQTT** keeps its settings and says the uplink is not available on this board), and no online update (**Mgmt → Update** is not shown, it needs PSRAM): update with the WebUI **.bin upload** or over USB. The V3 image is built **without GPS and without external I2C sensors**: **Mgmt → GPS** is not shown, **Mgmt → Sensors** shows the battery and the chip temperature. **WebUI on the V3:** the full WebUI works over the V3's hotspot and on your WiFi; at most two browsers can be signed in at the same time (the device refuses a third), one is recommended. To fit the 320 KB RAM the V3 keeps smaller histories than the other boards: the newest 16 channel and 16 direct messages, 16 raw packets, 16 direct-message threads, 12 sensor graphs, and pages load one file at a time. If the live connection drops under load the page reconnects by itself within a second.
+
 #### LilyGO T-Display P4 (preview)
 
 - ESP32-P4 with a 568×1232 AMOLED touchscreen; WiFi and BLE through an ESP32-C6 coprocessor (**Update ESP32-C6** on **Mgmt → Global**)
 - L76K GPS, SD card, ES8311 speaker (sounds and the alarm siren) and a vibration motor (**Mgmt → UI → Vibration**)
 - **Touch Calib.** on **Mgmt → UI** when taps land next to where you press
 - Switching from BLE to WiFi reboots into the selected transport
+- **C6 firmware:** the WiFi/BLE chip (ESP32-C6) runs ESP-Hosted. LilyGO's current original C6 firmware (the "network adapter" from the LilygoBox release, version 2.12.x) works as delivered, as does the image from **Update ESP32-C6**; an older C6 version than MC-Term's (2.11.6) keeps WiFi and Bluetooth off; the device then asks at start whether to update the C6 (**Update ESP32-C6** on **Mgmt → Global** does the same). Early boards shipped with LilyGO's ESP-AT firmware, which MC-Term cannot use: flash LilyGO's network-adapter image to the C6 once, following LilyGO's README ("Flashing the Coprocessor Network-Adapter Firmware": coprocessor download mode, then a 3.3 V USB-to-UART adapter on the C6 connector).
+- **C6 link check:** the WiFi/BLE chip must run the ESP-Hosted firmware. If the link to the C6 fails, the device restarts (the WiFi driver does this itself); after two such restarts in a row the next start keeps WiFi and Bluetooth off and the boot screen shows **C6 link failed: WiFi/BLE off**. The radio, messages and all pages work as usual. Choosing a transport again on **Mgmt** (or a power cycle) tries the C6 once more. Same on the **CrowPanel 7**.
 
 ---
 
@@ -2897,7 +2997,11 @@ A failed write to the store you are **leaving** does not stop the switch, so a f
 
 A switch is refused with **Backup in progress** while an SD backup, restore or slot delete runs (device, WebUI and USB CLI alike); try again when it is done.
 
+A switch to **SD Card** is refused before it starts when the card is missing (**No SD card**) or has no usable file system (**SD card needs formatting: Mgmt > Global > Format SD**). On the **SenseCAP Indicator** (RP2040 firmware build 20261106 or newer) it is also refused when the card fails (**SD card error**) and while the RP2040 link is down, right after a start or a re-link (**RP2040 link down: try again in a moment**); the device shows it as a popup instead of the confirmation, the WebUI as a notice, the USB CLI as the error. Nothing is copied or changed. With an older RP2040 image the switch itself finds a missing card (it stops as described above).
+
 A switch to **Internal** first checks that the internal flash has room for the copied data, for the folders the advert files need (up to 16, 8 KB each on the internal flash, even for a few small files) and for a headroom of at least 64 KB (see below); if not, it is refused with **LittleFS full need … KB** and nothing switches. Folders for advert files on the internal flash (also their parent folder) exist only while they hold a file; empty ones are removed before this check and before a restore, when a contact is deleted or overwritten, and after advert files are moved to the SD card or cleared. The SenseCAP Indicator's internal flash (320 KB) is too small for the advert files (about 160 KB of data plus 8 KB per advert folder plus the headroom). When the data and the 64 KB headroom fit but the advert files do not, the switch goes ahead and the **advert files and the two automatic-repair copies stay on the SD card**: the device reads and writes them there while Internal is the Primary Disk, the internal flash keeps none of them, and **Mgmt → Global → Storage** (WebUI: Primary storage) shows **· adverts, guardian on SD**. In this mode the switch needs room for the files that go to the internal flash (in whole 4 KB flash blocks) plus the largest of them again plus 64 KB, because a save writes a new copy before it removes the old one; so at least 64 KB stay free even during the largest save (in the normal case the headroom is the largest copied file plus one 4 KB block, at least 64 KB). Without the card in this mode the automatic-repair copy is not saved (it never falls back to the internal flash). Sharing or exporting a contact needs its advert file, so it needs the card in the slot; a restore on Internal puts the slot's advert files back on the card. Switching back to SD finds them where they are. Only boards whose card sits on the co-processor (SenseCAP Indicator) have this mode; on the other boards the internal flash holds the advert files.
+
+Advert files on the internal flash stop at a floor: when less than 72 KB are free (64 KB for the largest verified save, which writes the new copy before it removes the old one, plus 8 KB for a possible new advert folder), new advert files are not written and the event log says **advert files skipped: flash … KB free** once per start; the contact itself is kept and its advert file is written again when there is room and the contact adverts. A SenseCAP Indicator on Internal switches to **adverts on SD** by itself as soon as the card answers, before the first advert file would go to the flash (event log: **advert files now on the SD card**); advert files still on the flash from before are removed then, the card holds the live set. Empty advert folders (8 KB each) are removed at every start, and the file manager can delete an empty folder. Before v0.9.16 a board on Internal could fill its flash with advert files until every save failed.
 
 Older firmware did not copy the advert-path sidecar on a switch to SD, so contact hop counts were missing afterwards. When SD is primary and the internal flash still has `/ui-advert-paths.bin`, the next start merges it into the SD list (SD entries win), writes the result to SD and only then deletes the flash copy (event log: `advert hops: imported old internal copy`).
 
@@ -2987,6 +3091,7 @@ WiFi profiles are the primary way to manage connectivity. **Each profile is a co
 | **Mode** | **Access Point** (device is the hotspot) or **Station** (device joins another network) |
 | **STA SSID / password** | Used in Station mode |
 | **AP SSID / password** | Used in Access Point mode |
+| **IP Mode / static IP** | DHCP or static IP, subnet, gateway and DNS (Station mode) |
 
 Examples: a profile **Field AP** (AP mode, custom SSID for deployment), a profile **Home** (STA mode, home router credentials), and a profile **Office** (STA mode, office WLAN). Tap **Pick → Select** to activate a profile; the device applies mode and credentials and restarts WiFi when WiFi transport is already running.
 
@@ -3002,15 +3107,13 @@ The WiFi passwords are stored encrypted with a key that stays on this device (sw
 | AP password | **BLE PIN** formatted as six digits plus `00` (8 characters for WPA2, e.g. PIN `123456` → password `12345600`) |
 | AP DHCP | **192.168.4.1/24** on the device; up to **3** clients |
 
-Station **IP Mode** (DHCP vs static IP) is shared across profiles — it is not stored inside each profile file.
-
 #### Creating a profile
 
-1. Set **Mode**, credentials, and any other fields on **Mgmt → WiFi** (or **WebUI → WiFi** with **Save** per row).
-2. Tap **New Profile → Add**, enter a name, and confirm.
-3. The new profile is saved with a copy of the **current** active settings. The active profile does not change unless you select the new one.
+1. **Mgmt → WiFi → New Profile → Add** (or **Pick → New Profile → Add**), enter a name. In the WebUI: **WiFi → Add a network**.
+2. The editor opens with an empty **Station** profile (DHCP). Set **Mode**, SSID and password (or the AP fields) and the IP mode.
+3. **Save** stores the profile and keeps the current connection, so you can add networks while you are connected over WiFi. **Connect** (WebUI: **Save & connect**) stores it and switches the WiFi to it right away. **Cancel** drops it.
 
-The first time you edit WiFi without any profile, firmware creates a **Default** profile automatically.
+The whole profile is written in one step. A name that already exists, a password outside 8–63 characters or a malformed IP address is reported and nothing is stored. Without any saved profile, the running settings are kept as an active **Default** profile when the first new profile is saved.
 
 #### Switching profiles
 
@@ -3019,9 +3122,9 @@ The first time you edit WiFi without any profile, firmware creates a **Default**
 3. Tap **Select** on the desired profile
 4. The main WiFi screen updates; if WiFi transport is active, settings are applied without a full device reboot when possible
 
-#### Editing the active profile
+#### Editing a profile
 
-Changes on **Mgmt → WiFi** (Mode, AP SSID, AP password, STA SSID, password) are written to the **active** profile immediately. No separate “save profile” step is required.
+Tap the profile **name** in the picker (WebUI: **Edit**), or tap a field on **Mgmt → WiFi** to edit the active profile. Changes collect in the editor until **Save** or **Connect**: **Save** on the active profile stores it without reconnecting (the running WiFi keeps the old settings until **Connect** or **Select**); **Connect** applies it at once. Stored passwords stay unchanged unless you enter a new one (the WebUI never shows them).
 
 #### Deleting a profile
 
@@ -3093,7 +3196,7 @@ The contact is immediately added to your list. Sending a message to this contact
 #### Reducing Channel Congestion
 
 - Increase advertisement intervals (Mgmt → Advert). In an established network with stable membership, a flood advert every 12–24 hours is sufficient.
-- Limit auto-add by setting **Max Hops** to 0 or 1 in Mgmt → Contacts. This prevents distant nodes — whose messages are unlikely to reach you directly — from flooding your contact list.
+- Limit auto-add by setting **AutoAdd Max Hops** to 0 or 1 in Mgmt → Contacts. This prevents distant nodes — whose messages are unlikely to reach you directly — from flooding your contact list.
 - A mesh with many nodes all using SF 12 and frequent advertisements can quickly saturate the channel. Consider multiple frequency groups or reduce advertisement density.
 
 #### Battery Life
@@ -3130,7 +3233,8 @@ The contact is immediately added to your list. Sending a message to this contact
 | Symptom | Most Likely Cause | Recommended Action |
 |---------|------------------|--------------------|
 | "Storage layout update" at the first boot after updating to v0.9.15 | One-time conversion of the saved adverts into 16 subfolders | Normal, about 1 minute; it continues after a power cut. Older backups can still be restored |
-| Reboot / Shutdown says "Save failed" | A settings, mesh or contact save failed (e.g. SD card error) | The message names what failed. Fix the cause (SD card), or choose Reboot again within 15 s to restart anyway -- the unsaved changes are then lost |
+| Reboot / Shutdown says "Save failed" | A settings, mesh or contact save failed (e.g. SD card error) | The message names what failed. Fix the cause (SD card), or choose Reboot again within 15 s to restart anyway -- the unsaved changes are then lost The save part of a reboot is limited to about 15 s and is skipped at once when the contact store is already failing (event log: **reboot flush skipped** / **reboot flush over budget**), so a reboot can never hang in it. |
+| WebUI firmware upload stays on "Saved - rebooting..." or ends with "Firmware saved; persistence flush failed" | The save before the restart failed: the internal flash is full or the card fails. The new image is already selected | Free space (Storage page: capacity; delete files, or on the SenseCAP let the advert files move to the card), then **Mgmt → Global → Reboot** twice within 15 s, or press reset. The device then starts the uploaded firmware. Older firmware (up to v0.9.15) could sit in this save for ever: reset the device |
 | WebUI not reachable although WiFi is connected | WebUI switched off | **Mgmt → WiFi → WebUI** on; **WebUI Server** must show **Running** |
 | Device restarts, **Mgmt → Global → Reset** shows **Brownout** | Supply voltage too low (weak battery, thin cable, weak USB port) | Charge the battery, use a good cable and power supply; WiFi failures often start here because WiFi needs the most power |
 | MQTT slot does not connect | No IATA code, no internet over WiFi, or not enough free memory | Set the **IATA code**, check that WiFi is in Station mode with internet; the slot status shows the error and the retry time |
